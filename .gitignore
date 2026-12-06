@@ -1,7 +1,9 @@
 node_modules/
+.vercel/
 .env
-.env.local
-.vercel
+.env.*
+!.env.example
+.local-data/
 chat-data/
 .DS_Store
 *.log

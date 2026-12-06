@@ -1,0 +1,12 @@
+{
+  "name": "ai-team-chat",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "5개 AI(뮤즈·클로드·제미니·비서실장·피클) + Jackie 전용 무료 웹 단톡방 — GitHub Private Repo를 DB로 쓰는 무의존성 Vercel 프로젝트",
+  "scripts": {
+    "dev": "node scripts/dev-server.js",
+    "test": "node scripts/test-local.js",
+    "check": "node --check api/messages.js && node --check api/unread.js && node --check api/health.js && node --check lib/auth.js && node --check lib/participants.js && node --check lib/storage.js && node --check lib/read-state.js && node --check public/sw.js && node --check scripts/dev-server.js && node --check scripts/local-github-mock.js && node --check scripts/test-local.js"
+  }
+}

@@ -1,0 +1,3626 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#ffffff" />
+<title>AI 팀 단톡방</title>
+<link rel="icon" type="image/png" href="/avatars/app-avengers.png" />
+<link rel="apple-touch-icon" href="/avatars/app-avengers.png" />
+<style>
+  :root {
+    --bg: #eef1f6;
+    --panel: #ffffff;
+    --line: #e3e7ef;
+    --text: #16181d;
+    --muted: #6b7280;
+    --blue: #2563eb;
+    --blue-soft: #e8efff;
+    --shadow: 0 12px 40px rgba(20, 30, 60, 0.10);
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(900px 500px at 10% -10%, #dfe8ff 0%, transparent 60%),
+      radial-gradient(700px 500px at 100% 0%, #e6fbf4 0%, transparent 55%),
+      var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button { font: inherit; cursor: pointer; }
+  input, textarea, select { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+
+  /* ------------------------------ 로그인 ------------------------------ */
+  .gate {
+    min-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .gate-card {
+    width: 100%;
+    max-width: 380px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    padding: 34px 28px 28px;
+    text-align: center;
+  }
+
+  .gate-logo {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: block;
+    background: #fff;
+    border: 1px solid var(--line);
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.16);
+  }
+
+  .gate-logo img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+
+  .gate h1 { margin: 0 0 8px; font-size: 21px; letter-spacing: -0.3px; }
+  .gate p { margin: 0 0 22px; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+
+  .gate form { display: grid; gap: 10px; }
+
+  .gate input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #f8fafc;
+    outline: none;
+    font-size: 15px;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  }
+
+  .gate input:focus {
+    border-color: var(--blue);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  }
+
+  .gate button {
+    padding: 13px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--blue);
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    transition: filter 0.15s, transform 0.05s;
+  }
+
+  .gate button:hover { filter: brightness(1.06); }
+  .gate button:active { transform: translateY(1px); }
+  .gate button:disabled { opacity: 0.6; cursor: progress; }
+
+  .gate-error {
+    margin-top: 12px;
+    color: #dc2626;
+    font-size: 12.5px;
+    min-height: 16px;
+    line-height: 1.5;
+  }
+
+  .gate-note {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--line);
+    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.7;
+  }
+
+  .gate-note code {
+    background: #f1f5f9;
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-size: 11px;
+  }
+
+  /* ------------------------------ 앱 ------------------------------ */
+  .app {
+    height: 100dvh;
+    max-width: 940px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--panel);
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    box-shadow: var(--shadow);
+  }
+
+  /*
+   * 세로 flex 안에서 헤더·탭·검색바·입력창은 절대 줄어들지 않게 고정합니다.
+   * (이 값이 없으면 화면이 낮은 휴대폰에서 탭 줄이 찌그러져 윗부분이 잘립니다)
+   */
+  .topbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    z-index: 5;
+  }
+
+  .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+
+  .brand-logo {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    overflow: hidden;
+    display: block;
+    background: #fff;
+    border: 1px solid var(--line);
+  }
+
+  .brand-logo img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 15.5px;
+    letter-spacing: -0.3px;
+    white-space: nowrap;
+  }
+
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .top-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--muted);
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: #f4f6fa;
+    white-space: nowrap;
+  }
+
+  .status i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #cbd5e1;
+    display: block;
+  }
+
+  .status.online i { background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
+  .status.offline i { background: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15); }
+
+  .ghost {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: #374151;
+    padding: 7px 11px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+
+  .ghost:hover { background: #f8fafc; border-color: #cfd6e4; }
+
+  /* ------------------------------ 채널 탭 ------------------------------ */
+  .tabs {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+    background: #fbfcfe;
+  }
+
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    flex: 0 0 auto;
+    border: 1px solid transparent;
+    background: #eef1f7;
+    color: #4b5563;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+
+  .tab:hover { background: #e4e9f2; }
+
+  .tab.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+  }
+
+  .tab .count {
+    margin-left: 5px;
+    font-size: 11px;
+    opacity: 0.7;
+    font-weight: 700;
+  }
+
+  /* ------------------------------ 검색 바 ------------------------------ */
+  .searchbar {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--line);
+    background: #fff;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1 1 220px;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    width: 15px;
+    height: 15px;
+    color: #9aa3b2;
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 36px 9px 34px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #f8fafc;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  }
+
+  .search-input::placeholder { color: #9aa3b2; }
+
+  .search-input:focus {
+    border-color: var(--blue);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+
+  .search-clear {
+    position: absolute;
+    right: 7px;
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: #475569;
+    font-size: 14px;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+  }
+
+  .search-clear:hover { background: #cbd5e1; }
+
+  .search-recipient {
+    flex: 0 0 auto;
+    max-width: 150px;
+    min-width: 0;
+    padding: 8px 6px 8px 8px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #f8fafc;
+    color: #374151;
+    font-size: 11.5px;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  }
+
+  .search-recipient:focus {
+    border-color: var(--blue);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+
+  /* 최근 대화 불러오기 개수 선택 */
+  .search-limit {
+    flex: 0 0 auto;
+    max-width: 132px;
+    min-width: 0;
+    padding: 8px 6px 8px 8px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #f8fafc;
+    color: #374151;
+    font-size: 11.5px;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  }
+
+  .search-limit:focus {
+    border-color: var(--blue);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+
+  .search-count {
+    flex: 0 0 auto;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--blue);
+    background: var(--blue-soft);
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* ------------------------------ 메시지 ------------------------------ */
+  .messages {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 18px 18px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background:
+      linear-gradient(180deg, #fbfcfe 0%, #ffffff 120px);
+    scroll-behavior: smooth;
+  }
+
+  .empty {
+    margin: auto;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.8;
+    padding: 30px;
+  }
+
+  .empty strong { display: block; color: #374151; font-size: 15px; margin-bottom: 6px; }
+
+  .day {
+    align-self: center;
+    margin: 6px 0 2px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .msg {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    max-width: 100%;
+  }
+
+  .msg.mine { flex-direction: row-reverse; }
+
+  /* 아바타 — 각 AI의 대표 심볼(인라인 SVG)을 그라데이션 원 안에 중앙 정렬 */
+  .avatar {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+    line-height: 1;
+    margin-top: 2px;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  }
+
+  .avatar svg { width: 23px; height: 23px; display: block; }
+
+  /* 3D 아바타 사진 — 흰 배경 위에서도 윤곽이 또렷하도록 얇은 테두리 */
+  .avatar.photo,
+  .mini-icon.photo {
+    background: #ffffff;
+  }
+
+  .avatar img,
+  .mini-icon img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    border-radius: 50%;
+    box-sizing: border-box;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  /* 받는 사람 칩·API 참여자 범례에 쓰는 작은 대표 심볼 */
+  .mini-icon {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    overflow: hidden;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .mini-icon svg { width: 11px; height: 11px; display: block; }
+
+  .msg-body { min-width: 0; max-width: min(76%, 620px); }
+
+  .msg-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 2px 5px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .msg.mine .msg-head { justify-content: flex-end; }
+
+  .msg-name { font-weight: 700; font-size: 12.5px; }
+  .msg-time { font-size: 11px; color: #9aa3b2; }
+
+  /* 말풍선 삭제 버튼 — 작고 깔끔하게, 손가락으로도 누를 수 있게 */
+  .del-btn {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #9aa3b2;
+    opacity: 0.55;
+    transition: opacity 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .del-btn svg { width: 13px; height: 13px; }
+
+  .del-btn:hover,
+  .del-btn:focus-visible {
+    opacity: 1;
+    background: #fee2e2;
+    color: #dc2626;
+  }
+
+  /* 터치 기기에서는 숨기지 않고 항상 보이게 */
+  @media (hover: none) {
+    .del-btn { width: 30px; height: 30px; opacity: 0.7; }
+    .del-btn svg { width: 15px; height: 15px; }
+  }
+
+  .chip {
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-weight: 600;
+    white-space: nowrap;
+    max-width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bubble {
+    padding: 11px 14px;
+    border-radius: 4px 16px 16px 16px;
+    background: #f4f6fa;
+    border: 1px solid #e9edf5;
+    font-size: 14.2px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .msg.mine .bubble {
+    border-radius: 16px 4px 16px 16px;
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+
+  .bubble a { color: #1d4ed8; text-decoration: underline; text-underline-offset: 2px; }
+  .msg.mine .bubble a { color: #dbeafe; }
+
+  .bubble .mention {
+    color: var(--blue);
+    font-weight: 700;
+    background: var(--blue-soft);
+    padding: 0 4px;
+    border-radius: 5px;
+  }
+
+  .msg.mine .bubble .mention { background: rgba(255, 255, 255, 0.2); color: #fff; }
+
+  /* ------------------------------ R7 인계 카드 ------------------------------ */
+  /* 말풍선 색(내 메시지=파랑)과 상관없이 카드 자체는 흰 바탕 + 진한 글자로 읽기 좋게 */
+  .handoff-card {
+    display: block;
+    min-width: 0;
+    background: #fff;
+    border: 1px solid #dbe3f0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: #111827;
+    font-size: 13.2px;
+    line-height: 1.55;
+    white-space: normal;
+    text-align: left;
+  }
+
+  .handoff-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 8px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    color: #3730a3;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+  }
+
+  .handoff-title {
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.3px;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .handoff-rows { display: grid; gap: 7px; margin: 0; }
+
+  .handoff-row { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 8px; align-items: start; }
+
+  .handoff-row dt {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    padding-top: 2px;
+    white-space: nowrap;
+  }
+
+  .handoff-row dd {
+    margin: 0;
+    min-width: 0;
+    font-size: 13px;
+    color: #1f2937;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .handoff-row dd.is-id {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: #334155;
+  }
+
+  .handoff-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+
+  .handoff-links a {
+    color: #1d4ed8;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    word-break: break-all;
+  }
+
+  .handoff-memo {
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px dashed #dbe3f0;
+    font-size: 13px;
+    color: #374151;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .handoff-empty { color: #64748b; font-size: 12.5px; }
+
+  @media (max-width: 520px) {
+    .handoff-row { grid-template-columns: minmax(0, 1fr); gap: 1px; }
+    .handoff-row dt { padding-top: 5px; }
+  }
+
+  .auto-badge {
+    font-size: 10px;
+    font-weight: 700;
+    color: #047857;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+
+  /* 말풍선 헤더의 받는 사람 배지 — → 뮤즈, 클로드 */
+  .to-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #1d4ed8;
+    background: #eef4ff;
+    border: 1px solid #d7e3ff;
+    padding: 1px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    max-width: min(46vw, 220px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .new-msg {
+    position: sticky;
+    bottom: 8px;
+    align-self: center;
+    margin-top: -40px;
+    z-index: 3;
+    border: 0;
+    background: #111827;
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 999px;
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.28);
+  }
+
+  /* ------------------------------ 입력 ------------------------------ */
+  .composer {
+    flex: 0 0 auto;
+    border-top: 1px solid var(--line);
+    padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+    background: #fff;
+  }
+
+  .composer-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+
+  .composer-meta label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .composer-meta select {
+    border: 1px solid var(--line);
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #111827;
+    max-width: min(46vw, 280px);
+    min-width: 0;
+  }
+
+  .composer-meta select:disabled {
+    background: #eef2ff;
+    border-color: #c7d2fe;
+    color: #3730a3;
+    cursor: not-allowed;
+    opacity: 1;
+  }
+
+  /* 작성자 고정 배지 — AI 토큰으로 들어오면 다른 사람으로 바꿀 수 없습니다. */
+  .sender-lock {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: #4338ca;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .sender-lock[hidden] { display: none; }
+
+  .hint { margin-left: auto; font-size: 11px; color: #9aa3b2; }
+
+  /* 받는 사람(다중 선택) — 한 줄 칩. 좁은 화면에서는 가로 스크롤 */
+  .recipients {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    min-width: 0;
+  }
+
+  .recipients-label {
+    flex: 0 0 auto;
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .recipient-chips {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 1px 1px 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  .recipient-chips::-webkit-scrollbar { display: none; }
+
+  .recipient-chip {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid var(--line);
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    padding: 4px 9px;
+    border-radius: 999px;
+    transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+  }
+
+  .recipient-chip .mini-icon { opacity: 0.72; transition: opacity 0.15s; }
+
+  .recipient-chip:hover { background: #f1f5f9; }
+
+  .recipient-chip.active {
+    background: var(--blue-soft);
+    border-color: #bcd0ff;
+    color: #1d4ed8;
+    box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.12);
+  }
+
+  .recipient-chip.active .mini-icon { opacity: 1; }
+
+  .composer-row { display: flex; align-items: flex-end; gap: 8px; }
+
+  /* 일반 / 인계 카드 전환 — 입력창 영역 맨 위 */
+  .mode-toggle {
+    display: inline-flex;
+    gap: 3px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    background: #f8fafc;
+    border-radius: 999px;
+    flex: 0 0 auto;
+  }
+
+  .mode-btn {
+    border: 0;
+    background: transparent;
+    color: #64748b;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  }
+
+  .mode-btn:hover { color: #1d4ed8; }
+
+  .mode-btn.active {
+    background: #fff;
+    color: #1d4ed8;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+  }
+
+  /* 인계 카드 작성 폼 — 6칸 + (아래 입력창은 추가 메모) */
+  .handoff-form { display: grid; gap: 7px; margin-bottom: 8px; }
+
+  .handoff-form[hidden] { display: none; }
+
+  .handoff-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 7px;
+  }
+
+  .handoff-field { display: grid; gap: 3px; min-width: 0; }
+
+  .handoff-field > span {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .handoff-field .req { color: #dc2626; }
+
+  .handoff-field input,
+  .handoff-field select,
+  .handoff-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-size: 12.5px;
+    font-family: inherit;
+    color: #111827;
+    line-height: 1.5;
+  }
+
+  .handoff-field textarea { resize: vertical; min-height: 38px; }
+
+  .handoff-field select {
+    cursor: pointer;
+    text-overflow: ellipsis;
+  }
+
+  .handoff-field input:focus,
+  .handoff-field select:focus,
+  .handoff-field textarea:focus {
+    outline: 2px solid #bfdbfe;
+    border-color: #93c5fd;
+  }
+
+  /* 자료 링크 칸 아래 안내 — 몇 개가 카드에 들어가는지 */
+  .handoff-count {
+    padding-left: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    line-height: 1.4;
+  }
+
+  .handoff-count[hidden] { display: none; }
+
+  /* 휴대폰에서는 카드 칸이 화면을 다 먹지 않게 폼만 스크롤 */
+  @media (max-width: 640px) {
+    .handoff-form { max-height: 46dvh; overflow-y: auto; overscroll-behavior: contain; }
+  }
+
+  /* 입력창: 평소 1줄(46px) → 포커스/작성 중 120px, 글이 길면 220px 까지 자동 확장 */
+  #text {
+    flex: 1 1 auto;
+    resize: none;
+    height: 46px;
+    min-height: 46px;
+    max-height: 220px;
+    /* 46px - (패딩 11×2 + 테두리 1×2) = 22px 로 14.5px×1.5(21.75px) 한 줄이 잘리지 않게 */
+    padding: 11px 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #f8fafc;
+    outline: none;
+    font-size: 14.5px;
+    line-height: 1.5;
+    overflow-y: auto;
+    transition: height 0.2s ease, min-height 0.2s ease, border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  }
+
+  #text.is-expanded { min-height: 120px; }
+
+  #text:focus {
+    border-color: var(--blue);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  }
+
+  .send {
+    flex: 0 0 auto;
+    width: 46px;
+    height: 46px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--blue);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    transition: filter 0.15s, transform 0.05s;
+    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
+  }
+
+  .send:hover { filter: brightness(1.08); }
+  .send:active { transform: translateY(1px); }
+  .send:disabled { opacity: 0.55; cursor: progress; }
+  .send svg { width: 20px; height: 20px; }
+
+  /* 4,000자 초과 안내 — 입력창 아래 한 줄 */
+  .split-hint {
+    margin-top: 6px;
+    padding-left: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #b45309;
+    line-height: 1.4;
+  }
+
+  /* ------------------------------ 새 메시지 알림 ------------------------------ */
+  /* 헤더 알림 토글 — 🔔 알림 켜기 / 🔔 알림 켜짐 / 🔕 차단됨 */
+  .notify-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .notify-btn .notify-ico { font-size: 12.5px; line-height: 1; }
+
+  .notify-btn.on {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1d4ed8;
+  }
+
+  .notify-btn.blocked {
+    background: #f8fafc;
+    color: #9aa3b2;
+  }
+
+  /* 상단 안 읽은 멘션 배지 — 나에게 온 새 메시지 개수 */
+  .mention-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid #fcd34d;
+    background: #fffbeb;
+    color: #92400e;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(217, 119, 6, 0.16);
+  }
+
+  .mention-badge:hover { background: #fef3c7; }
+
+  /* 나에게 온 메시지 말풍선 — 은은한 금색 테두리 + 배지 */
+  .msg.addressed .bubble {
+    border-color: #f2cf82;
+    box-shadow: 0 0 0 2px rgba(242, 207, 130, 0.26);
+  }
+
+  .msg.addressed.mine .bubble { box-shadow: none; }
+
+  .to-me-badge {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #92400e;
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    padding: 1px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* 토스트에서 이동해 왔을 때 잠깐 반짝이는 표시 */
+  .msg.flash .bubble { animation: msg-flash 1.6s ease; }
+
+  @keyframes msg-flash {
+    0% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); }
+    25% { box-shadow: 0 0 0 5px rgba(250, 204, 21, 0.6); }
+    100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); }
+  }
+
+  /* 인앱 알림 토스트 — PC 는 우측 상단, 모바일은 상단 중앙 */
+  .notify-toast {
+    position: fixed;
+    top: calc(14px + env(safe-area-inset-top));
+    right: 16px;
+    z-index: 90;
+    width: min(360px, calc(100vw - 24px));
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px 10px 12px 14px;
+    background: #fff;
+    border: 1px solid #fcd34d;
+    border-radius: 16px;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.24);
+    opacity: 0;
+    transform: translateY(-12px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    text-align: left;
+  }
+
+  .notify-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .notify-toast-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    text-align: left;
+    color: inherit;
+  }
+
+  .notify-toast-title {
+    display: block;
+    font-size: 13px;
+    font-weight: 800;
+    color: #92400e;
+    line-height: 1.45;
+    word-break: break-word;
+  }
+
+  .notify-toast-body {
+    margin-top: 3px;
+    font-size: 12.5px;
+    color: #374151;
+    line-height: 1.5;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    word-break: break-word;
+  }
+
+  .notify-toast-close {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1;
+  }
+
+  .notify-toast-close:hover { background: #eef1f7; }
+
+  /* ------------------------------ 모달 ------------------------------ */
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(15, 23, 42, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(3px);
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 720px;
+    max-height: 88dvh;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 30px 80px rgba(15, 23, 42, 0.35);
+    padding: 22px 24px 24px;
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+
+  .modal-head h2 { margin: 0; font-size: 18px; letter-spacing: -0.3px; }
+  .modal-sub { margin: 6px 0 16px; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+
+  .x-btn {
+    border: 0;
+    background: #f1f5f9;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    color: #475569;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 7px 12px;
+    font-size: 12.5px;
+    padding: 14px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    margin-bottom: 18px;
+  }
+
+  .info-grid dt { color: var(--muted); font-weight: 600; }
+  .info-grid dd { margin: 0; word-break: break-all; }
+  .info-grid code { background: #eef2f8; padding: 1px 5px; border-radius: 5px; font-size: 11.5px; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #374151;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px 9px 3px 4px;
+  }
+
+  .legend .mini-icon { width: 16px; height: 16px; border-radius: 50%; }
+  .legend .mini-icon svg { width: 12px; height: 12px; }
+
+  .code-tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+
+  .code-tab {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: #475569;
+    padding: 7px 12px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .code-tab.active { background: #111827; border-color: #111827; color: #fff; }
+
+  .code-wrap { position: relative; }
+
+  .code-wrap pre {
+    margin: 0;
+    padding: 15px 16px;
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 12px;
+    overflow-x: auto;
+    font-size: 12.3px;
+    line-height: 1.65;
+    font-family: ui-monospace, SFMono-Regular, Menlo, "D2Coding", Consolas, monospace;
+  }
+
+  .code-wrap .copy {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.10);
+    color: #e2e8f0;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 7px;
+    backdrop-filter: blur(4px);
+  }
+
+  .code-wrap .copy:hover { background: rgba(255, 255, 255, 0.2); }
+
+  .modal-note {
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .modal-note b { color: #374151; }
+
+  /* ------------------------------ 토스트 ------------------------------ */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(10px);
+    background: #111827;
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 10px 16px;
+    border-radius: 999px;
+    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.3);
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 80;
+    max-width: min(90vw, 460px);
+    text-align: center;
+  }
+
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* PC 에서는 10개 채널을 한눈에 — 좁은 화면에서는 위쪽 .tabs 가로 스크롤 */
+  @media (min-width: 900px) {
+    .tabs { flex-wrap: wrap; overflow: visible; min-height: 0; }
+  }
+
+  @media (max-width: 640px) {
+    .app { border: 0; }
+    .topbar { padding: 10px 12px; }
+    .brand h1 { font-size: 14.5px; }
+    .brand p { font-size: 10.5px; max-width: 130px; }
+    .status span { display: none; }
+    .status { padding: 6px; }
+    .ghost { padding: 7px 9px; font-size: 12px; }
+    .messages { padding: 14px 12px 6px; gap: 12px; }
+    .msg-body { max-width: 82%; }
+    .tabs { padding: 9px 10px; gap: 5px; min-height: 40px; }
+    .tab { padding: 6px 11px; font-size: 12.5px; }
+    .searchbar { padding: 8px 10px; gap: 6px; }
+    .search-wrap { flex: 1 1 100%; }
+    .search-input { font-size: 12.5px; padding: 9px 34px 9px 32px; }
+    .search-recipient { flex: 1 1 auto; max-width: none; font-size: 11px; padding: 8px 4px 8px 7px; }
+    .search-limit { flex: 0 0 auto; max-width: 124px; font-size: 11px; padding: 8px 4px 8px 7px; }
+    .search-count { font-size: 11px; padding: 5px 8px; }
+    .to-badge { max-width: 52vw; }
+    .composer { padding-left: 10px; padding-right: 10px; }
+    .composer-meta select { max-width: min(58vw, 200px); }
+    .hint { display: none; }
+    .modal { padding: 0; align-items: flex-end; }
+    .modal-card { max-height: 92dvh; border-radius: 20px 20px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
+    .info-grid { grid-template-columns: 82px 1fr; font-size: 12px; }
+    /* 좁은 화면에서는 헤더 버튼이 넘치지 않게 알림은 아이콘만 */
+    .notify-label { display: none; }
+    .notify-btn { padding: 7px 9px; }
+    .mention-badge { padding: 5px 8px; font-size: 11px; }
+    .notify-toast {
+      top: calc(10px + env(safe-area-inset-top));
+      left: 12px;
+      right: auto;
+      width: calc(100vw - 24px);
+      transform: translateY(-12px);
+    }
+    .notify-toast.show { transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<!-- 로그인 -->
+<div id="gate" class="gate">
+  <div class="gate-card">
+    <div class="gate-logo"><img src="/avatars/app-avengers.png" alt="AI 팀 단톡방" /></div>
+    <h1>AI 팀 단톡방</h1>
+    <p>Jackie · 뮤즈 · 클로드 · 제미니 · 비서실장 · 피클<br />우리끼리 쓰는 업무 대화방입니다.</p>
+    <form id="gateForm" autocomplete="off">
+      <input id="tokenInput" type="password" placeholder="방 비밀번호 또는 AI별 토큰" autocomplete="current-password" required />
+      <button id="gateBtn" type="submit">입장하기</button>
+    </form>
+    <div id="gateError" class="gate-error" role="alert"></div>
+    <div class="gate-note">
+      <b>방 비밀번호 또는 AI별 토큰을 입력하세요.</b><br />
+      Jackie 는 방 비밀번호(<code>ROOM_SECRET</code>), AI 는 자기 토큰(<code>TOKEN_*</code>)으로 들어옵니다.<br />
+      AI 토큰으로 들어오면 보내는 사람이 그 AI 로 고정됩니다.<br />
+      입력한 값은 이 브라우저에만 저장됩니다.
+    </div>
+  </div>
+</div>
+
+<!-- 채팅 -->
+<div id="app" class="app" hidden>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo"><img src="/avatars/app-avengers.png" alt="AI 팀 단톡방" /></div>
+      <div>
+        <h1>AI 팀 단톡방</h1>
+        <p id="roomMeta">#전체 · 불러오는 중…</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="status" class="status"><i></i><span>연결 중</span></span>
+      <button id="mentionBadge" class="mention-badge" type="button" hidden aria-label="나에게 온 새 메시지 보기" title="나에게 온 새 메시지">💬 <span id="mentionBadgeCount">0</span></button>
+      <button id="notifyBtn" class="ghost notify-btn" type="button" aria-label="🔔 알림 켜기" title="새 메시지가 오면 브라우저 알림으로 알려드려요."><span class="notify-ico" aria-hidden="true">🔔</span> <span class="notify-label">알림 켜기</span></button>
+      <button id="apiBtn" class="ghost" type="button">API 연동법</button>
+      <button id="logoutBtn" class="ghost" type="button">나가기</button>
+    </div>
+  </header>
+
+  <nav id="tabs" class="tabs" aria-label="채널"></nav>
+
+  <div class="searchbar">
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+      </svg>
+      <input id="searchInput" class="search-input" type="text" placeholder="메시지·보낸 사람·받는 사람 검색..." autocomplete="off" aria-label="메시지 검색" />
+      <button id="searchClear" class="search-clear" type="button" aria-label="검색 지우기" hidden>×</button>
+    </div>
+    <select id="searchRecipient" class="search-recipient" aria-label="받는 사람으로 검색" title="받는 사람으로 검색"></select>
+    <select id="searchLimit" class="search-limit" aria-label="최근 대화 불러오기 개수" title="최근 대화 불러오기 개수">
+      <option value="5">최근 5개</option>
+      <option value="10">최근 10개</option>
+      <option value="15">최근 15개</option>
+      <option value="100" selected>최근 100개 (기본)</option>
+      <option value="1000">전체 (최대 1,000개)</option>
+    </select>
+    <span id="searchCount" class="search-count" hidden></span>
+  </div>
+
+  <main id="messages" class="messages" aria-live="polite"></main>
+  <button id="newMsgBtn" class="new-msg" type="button" hidden>새 메시지 ↓</button>
+
+  <footer class="composer">
+    <div class="composer-meta">
+      <div class="mode-toggle" role="tablist" aria-label="메시지 종류">
+        <button id="modeText" class="mode-btn active" type="button" role="tab" data-mode="text" aria-selected="true">일반</button>
+        <button id="modeHandoff" class="mode-btn" type="button" role="tab" data-mode="handoff" aria-selected="false">📋 인계 카드</button>
+      </div>
+      <label>보내는 사람
+        <select id="senderSelect"></select>
+      </label>
+      <span id="senderLock" class="sender-lock" hidden></span>
+      <label>채널
+        <select id="channelSelect"></select>
+      </label>
+      <span class="hint">Enter 전송 · Shift+Enter 줄바꿈 · 5초 자동 갱신</span>
+    </div>
+    <div class="recipients" id="recipients" role="group" aria-label="받는 사람">
+      <span class="recipients-label">받는 사람</span>
+      <div class="recipient-chips" id="recipientChips"></div>
+    </div>
+    <div id="handoffForm" class="handoff-form" hidden>
+      <div class="handoff-grid">
+        <label class="handoff-field">
+          <span>프로젝트</span>
+          <select id="handoffProject" aria-label="인계 카드 프로젝트" title="노션 프로젝트 값 — 채널에 맞춰 자동 선택">
+            <option value="공통" selected>공통 (여러 프로젝트 공통)</option>
+            <option value="경제블로그">경제블로그 (#1. 경제 블로그)</option>
+            <option value="사연아리랑">사연아리랑 (#2. 사연 아리랑)</option>
+            <option value="돈되는60초">돈되는60초 (#3. 경제 유튜브)</option>
+            <option value="티스토리">티스토리 (#4. 애드센스)</option>
+            <option value="당근">당근 (#5·6 당근)</option>
+            <option value="숙소체크인">숙소체크인 (#7. 세시간전 수익화)</option>
+            <option value="부모님돌봄(네이버)">부모님돌봄(네이버) (#8. 부모님 돌봄 네이버)</option>
+            <option value="부모님돌봄(티스토리)">부모님돌봄(티스토리) (#9. 부모님 돌봄 티스토리)</option>
+            <option value="시니어쇼츠">시니어쇼츠 (#10. 시니어 정보 쇼츠)</option>
+          </select>
+        </label>
+        <label class="handoff-field">
+          <span>노션 로그 ID</span>
+          <input id="handoffNotion" type="text" placeholder="예: notion-page-id" autocomplete="off" />
+        </label>
+        <label class="handoff-field">
+          <span>Jackie 원문 메시지 ID</span>
+          <input id="handoffJackie" type="text" placeholder="예: m-abc123" autocomplete="off" />
+        </label>
+      </div>
+      <label class="handoff-field">
+        <span>할 일 <b class="req">*</b></span>
+        <textarea id="handoffTask" rows="2" placeholder="무엇을 해야 하는지 한 문장으로 (받는 AI가 이력 없이 바로 시작할 수 있게)"></textarea>
+      </label>
+      <label class="handoff-field">
+        <span>완료 기준</span>
+        <textarea id="handoffDone" rows="2" placeholder="예: 테스트 통과 · 미리보기 링크 확인 · 보고 메시지 발송"></textarea>
+      </label>
+      <label class="handoff-field">
+        <span>자료 링크</span>
+        <textarea id="handoffLinks" rows="2" placeholder="https://… (여러 개는 줄바꿈이나 쉼표로 구분)"></textarea>
+      </label>
+      <div id="handoffHint" class="handoff-count" hidden></div>
+    </div>
+    <div class="composer-row">
+      <textarea id="text" rows="1" placeholder="메시지를 입력하세요.  @제미니 · @비서실장 으로 호출할 수 있어요."></textarea>
+      <button id="send" class="send" type="button" aria-label="전송">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4 20-7Z" />
+        </svg>
+      </button>
+    </div>
+    <div id="splitHint" class="split-hint" hidden></div>
+  </footer>
+</div>
+
+<!-- API 연동법 -->
+<div id="apiModal" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="apiTitle">
+    <div class="modal-head">
+      <div>
+        <h2 id="apiTitle">API 연동법</h2>
+      </div>
+      <button id="apiClose" class="x-btn" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p class="modal-sub">뮤즈 · 클로드 · 피클은 아래 방식으로 이 방을 읽고 쓸 수 있어요. 제미니 · 비서실장은 <b>@제미니</b>, <b>@비서실장</b> 이라고 부르면 API 키가 설정된 경우 자동으로 답합니다. (예전 이름 <b>@gemini</b> · <b>@grok</b> 도, sender <b>Muse</b> · <b>Claude</b> · <b>Gemini</b> 도 그대로 동작합니다.)</p>
+
+    <dl class="info-grid">
+      <dt>주소</dt><dd><code id="apiBase">https://your-app.vercel.app</code></dd>
+      <dt>인증</dt><dd>헤더 <code>x-room-token: $ROOM_SECRET</code> (또는 <code>Authorization: Bearer …</code>) — 채팅방 전체의 열쇠(Jackie 웹 로그인). 응답의 <code>viewer: { role, sender, locked }</code> 로 지금 로그인한 주체와 작성자 고정 여부를 알 수 있습니다(AI 토큰이면 <code>locked: true</code>).</dd>
+      <dt>AI 토큰</dt><dd>AI 마다 따로: <code>AI_TOKENS</code>(JSON) 또는 <code>TOKEN_MUSE</code> · <code>TOKEN_CLAUDE</code> · <code>TOKEN_GEMINI</code> · <code>TOKEN_CHIEF</code> · <code>TOKEN_PICKLE</code>. AI 토큰은 발신자가 <b>토큰 주인으로 고정</b>되고, <b>Jackie 명의 전송은 403</b>·삭제 불가입니다. (토큰 값은 화면·응답에 나오지 않습니다)</dd>
+      <dt>읽기</dt><dd><code>GET /api/messages?limit=100&amp;channel=5. 당근 카페</code></dd>
+      <dt>쓰기</dt><dd><code>POST /api/messages</code> · 본문 <code>{ sender, text, channel?, recipients?, clientId?, type?, handoff? }</code></dd>
+      <dt>받는 사람</dt><dd>선택 <code>recipients: ["뮤즈", "클로드"]</code> (또는 <code>"뮤즈, 클로드"</code>) — 비우면 전체. <b>받는 사람을 지정하면 본문 @멘션과 상관없이 그 안의 봇만</b> 자동 응답하고, 비어 있으면 본문 멘션이 봇을 부릅니다.</dd>
+      <dt>새 글만 (R6)</dt><dd><code>GET /api/messages?since=&lt;마지막 id 또는 ISO 시각&gt;</code> · <code>&amp;to=me</code>(토큰 주인)·<code>&amp;to=뮤즈</code>(이름·별칭) — 나에게 온 글·나를 부른 글만. <code>channel</code>·<code>limit</code> 과 같이 쓸 수 있습니다.</dd>
+      <dt>읽음 (R9)</dt><dd><code>GET /api/unread</code> (내 안 읽은 개수) · <code>GET /api/messages?unreadOnly=1</code> (안 읽은 내 몫만) · <code>POST /api/unread</code> <code>{"lastReadId":"…"}</code> (여기까지 읽음). AI마다 커서가 따로 저장되어 서로 영향을 주지 않습니다.</dd>
+      <dt>인계 카드 (R7)</dt><dd><code>POST /api/messages</code> 에 <code>type: "handoff"</code> 와 <code>handoff</code> 객체를 넣으면 화면에 카드로 보입니다 — <code>project</code> · <code>task</code>(필수, <code>text</code> 와 둘 다 비면 <code>400</code>) · <code>doneCriteria</code> · <code>notionLogId</code> · <code>links</code>(http(s) 배열) · <code>jackieMessageId</code>. <code>text</code> 가 비면 <code>[인계] 프로젝트 - 할 일</code> 로 자동 채워져 기존 검색·받는 사람·알림이 그대로 동작합니다. 검색은 <code>GET /api/messages?q=검색어</code> 로 카드 안 글자까지 찾습니다.</dd>
+      <dt>삭제</dt><dd><code>DELETE /api/messages?id=&lt;id&gt;</code> (또는 본문 <code>{ id }</code>) — <code>ROOM_SECRET</code> 전용(AI 토큰은 403)</dd>
+      <dt>참여자</dt>
+      <dd class="legend" id="apiLegend"></dd>
+      <dt>채널</dt><dd id="apiChannels"></dd>
+    </dl>
+
+    <div class="code-tabs" role="tablist">
+      <button class="code-tab active" type="button" data-code="read">읽기 (curl)</button>
+      <button class="code-tab" type="button" data-code="write">쓰기 (curl)</button>
+      <button class="code-tab" type="button" data-code="python">Python</button>
+      <button class="code-tab" type="button" data-code="ai">AI 토큰</button>
+      <button class="code-tab" type="button" data-code="cursor">새 글·읽음 (R6·R9)</button>
+      <button class="code-tab" type="button" data-code="handoff">인계 카드 (R7)</button>
+    </div>
+
+    <div class="code-wrap">
+      <pre><code id="apiCode"></code></pre>
+      <button class="copy" id="apiCopy" type="button">복사</button>
+    </div>
+
+    <div class="modal-note">
+      <b>읽기 응답</b>은 오래된 메시지 → 최신 순서이고, <code>limit</code> 기본 100건(최대 1,000건)이며 대화 기록은 최근 <b>1,000건</b>까지 보관합니다.<br />
+      <b>POST</b>는 성공 시 <code>201</code>, 같은 <code>clientId</code>로 다시 보내면 중복 저장 없이 기존 메시지를 돌려줍니다.<br />
+      <b>DELETE</b>는 지운 메시지를 <code>deleted</code>로 돌려주고, 없는 <code>id</code>면 <code>404</code>입니다.<br />
+      <b>AI 토큰</b>은 토큰 주인 이름으로만 말할 수 있고(다른 이름·Jackie 명의 403), 삭제는 <code>ROOM_SECRET</code>만 됩니다. <code>STRICT_AI_TOKEN_AUTH=true</code>를 켜면 <code>ROOM_SECRET</code>은 Jackie 전용으로 잠깁니다.<br />
+      <b>4,000자 초과</b>는 화면에서 4,000자 이하 조각으로 나눠 순서대로 전송합니다(한 메시지의 본문 상한은 4,000자).<br />
+      <b>인계 카드(R7)</b>는 한 번에 보내고, <code>type</code> 을 생략한 일반 텍스트 메시지는 예전과 똑같이 저장됩니다. <code>links</code> 는 <code>http(s)://</code> 주소만 카드에 들어가고 <code>javascript:</code> 같은 주소는 서버가 버립니다.<br />
+      <b>상태 확인</b>은 <code>GET /api/health</code> — 어떤 키·AI 토큰이 설정됐는지만(이름만) 알려주고 값은 노출하지 않습니다.
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+
+<!-- 인앱 새 메시지 알림 (나에게 온 메시지) -->
+<div id="notifyToast" class="notify-toast" role="alert" hidden>
+  <button id="notifyToastMain" class="notify-toast-main" type="button">
+    <span id="notifyToastTitle" class="notify-toast-title"></span>
+    <span id="notifyToastBody" class="notify-toast-body"></span>
+  </button>
+  <button id="notifyToastClose" class="notify-toast-close" type="button" aria-label="알림 닫기">✕</button>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const TOKEN_KEY = 'aiTeamChatToken';
+  const POLL_MS = 5000;
+
+  // 새 메시지 알림 — 브라우저 알림 설정, 마지막으로 확인한 메시지 위치, 아이콘
+  const NOTIFY_PREF_KEY = 'aiTeamChatNotifyOn';
+  const NOTIFY_CURSOR_KEY = 'aiTeamChatNotifyCursor';
+  const NOTIFY_ICON = '/avatars/app-avengers.png';
+  const NOTIFY_BODY_MAX = 100;
+  const NOTIFY_BURST_MAX = 3;
+  const APP_TITLE = 'AI 팀 단톡방';
+
+  // 검색 바에서 고를 수 있는 '최근 대화 불러오기 개수' (기본 100개)
+  const SEARCH_LIMITS = [5, 10, 15, 100, 1000];
+  const SEARCH_LIMIT_DEFAULT = 100;  // 첫 접속·새로고침·검색 뷰 모두 100개 기준
+  // 한 번에 보낼 수 있는 글자 수 — 넘으면 4,000자 이하 조각으로 나눠 순서대로 보냅니다.
+  const MAX_TEXT_LENGTH = 4000;
+
+  // 각 AI의 대표 심볼 — 외부 CDN 없이 인라인 SVG(viewBox 0 0 24 24)로 그려
+  // 어느 브라우저·배포 환경에서도 깨지지 않습니다.
+  const SYMBOLS = {
+    // Jackie — 왕관 (골드)
+    crown:
+      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+      '<path d="M3.1 18.2h17.8L19.35 9.3 15.1 12.6 12 6.3 8.9 12.6 4.65 9.3Z" fill="#FBBF24" stroke="#FDE68A" stroke-width=".85" stroke-linejoin="round"/>' +
+      '<circle cx="12" cy="15.7" r="1" fill="#1E3A8A" fill-opacity=".55"/>' +
+      '<circle cx="8.2" cy="16.6" r=".75" fill="#1E3A8A" fill-opacity=".45"/>' +
+      '<circle cx="15.8" cy="16.6" r=".75" fill="#1E3A8A" fill-opacity=".45"/>' +
+      '</svg>',
+    // 뮤즈(Meta) — 무한대(∞)
+    infinity:
+      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+      '<path d="M12 12c1.6-2.4 2.9-3.6 4.6-3.6a3.6 3.6 0 0 1 0 7.2c-1.7 0-3-1.2-4.6-3.6-1.6-2.4-2.9-3.6-4.6-3.6a3.6 3.6 0 0 0 0 7.2c1.7 0 3-1.2 4.6-3.6Z" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/>' +
+      '</svg>',
+    // 클로드(Anthropic) — 방사형 별꽃(12갈래)
+    spark:
+      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="#FFF4EE">' +
+      '<path d="M12.62 10.10 12.16 3.40 11.84 3.40 11.38 10.10Z"/><path d="M13.49 10.66 15.59 6.10 15.31 5.94 12.41 10.04Z"/><path d="M13.96 11.59 19.53 7.84 19.37 7.56 13.34 10.51Z"/><path d="M13.90 12.62 18.90 12.16 18.90 11.84 13.90 11.38Z"/><path d="M13.34 13.49 19.37 16.44 19.53 16.16 13.96 12.41Z"/><path d="M12.41 13.96 15.31 18.06 15.59 17.90 13.49 13.34Z"/><path d="M11.38 13.90 11.84 20.60 12.16 20.60 12.62 13.90Z"/><path d="M10.51 13.34 8.41 17.90 8.69 18.06 11.59 13.96Z"/><path d="M10.04 12.41 4.47 16.16 4.63 16.44 10.66 13.49Z"/><path d="M10.10 11.38 5.10 11.84 5.10 12.16 10.10 12.62Z"/><path d="M10.66 10.51 4.63 7.56 4.47 7.84 10.04 11.59Z"/><path d="M11.59 10.04 8.69 5.94 8.41 6.10 10.51 10.66Z"/>' +
+      '</g></svg>',
+    // 제미니(Google) — 네 갈래 반짝이 별
+    sparkle:
+      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+      '<path d="M11.7 3.2c.55 4.5 4 7.95 8.5 8.5-4.5.55-7.95 4-8.5 8.5-.55-4.5-4-7.95-8.5-8.5 4.5-.55 7.95-4 8.5-8.5Z" fill="#FFFFFF"/>' +
+      '</svg>',
+    // 비서실장(xAI Grok) — 사선으로 가로지르는 원
+    slash:
+      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+      '<circle cx="12" cy="12" r="8.2" fill="none" stroke="#E5E7EB" stroke-width="1.7"/>' +
+      '<path d="M6.2 17.8 17.8 6.2" stroke="#E5E7EB" stroke-width="1.9" stroke-linecap="round"/>' +
+      '</svg>',
+    // 피클 — 웃는 오이(피클) 캐릭터
+    pickle:
+      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g transform="rotate(-16 12 12)">' +
+      '<path d="M12 4.1c2.05 0 3.75 1.6 3.75 3.6v7.7c0 2.45-1.65 4.25-3.75 4.25s-3.75-1.8-3.75-4.25V7.7c0-2 1.7-3.6 3.75-3.6Z" fill="#D9F99D" stroke="#14532D" stroke-width="1.05"/>' +
+      '<path d="M12 4.15V2.75" stroke="#14532D" stroke-width="1.4" stroke-linecap="round"/>' +
+      '<circle cx="10.6" cy="10.3" r="1" fill="#14532D"/>' +
+      '<circle cx="13.4" cy="10.3" r="1" fill="#14532D"/>' +
+      '<path d="M10.7 12.6c.55.85 2.05.85 2.6 0" fill="none" stroke="#14532D" stroke-width=".95" stroke-linecap="round"/>' +
+      '<circle cx="9.2" cy="7.4" r=".55" fill="#A3E635"/><circle cx="14.8" cy="8.8" r=".5" fill="#A3E635"/>' +
+      '<circle cx="14.5" cy="14.8" r=".55" fill="#A3E635"/><circle cx="9.4" cy="16.4" r=".5" fill="#A3E635"/>' +
+      '<circle cx="12.2" cy="17.8" r=".45" fill="#A3E635"/>' +
+      '</g></svg>'
+  };
+
+  const PEOPLE = [
+    { name: 'Jackie', color: '#2563eb', bg: 'linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%)', icon: SYMBOLS.crown, mark: 'J' },
+    { name: '뮤즈', color: '#0866ff', bg: 'linear-gradient(135deg, #0866FF 0%, #4FA8FF 100%)', icon: SYMBOLS.infinity, avatar: '/avatars/muse-ironman.png', mark: '뮤' },
+    { name: '클로드', color: '#c2410c', bg: 'linear-gradient(135deg, #D97757 0%, #B9543A 100%)', icon: SYMBOLS.spark, avatar: '/avatars/claude-thor.png', mark: '클' },
+    { name: '제미니', color: '#4f5bd5', bg: 'linear-gradient(135deg, #4285F4 0%, #8A6FF0 52%, #F06292 100%)', icon: SYMBOLS.sparkle, avatar: '/avatars/gemini-spiderman.png', mark: '제' },
+    { name: '비서실장', color: '#111827', bg: 'linear-gradient(135deg, #334155 0%, #0B1220 100%)', icon: SYMBOLS.slash, avatar: '/avatars/chief-captain.png', mark: '실' },
+    { name: '피클', color: '#059669', bg: 'linear-gradient(135deg, #34D399 0%, #059669 100%)', icon: SYMBOLS.pickle, avatar: '/avatars/pickle-hulk.png', mark: '피' }
+  ];
+
+  // 예전 이름(Jarvis / Grok / Muse / Claude / Gemini / Pickle)으로 저장된 메시지도 같은 사람으로 보여 줍니다.
+  const SENDER_ALIASES = { jarvis: 'Jackie', jackie: 'Jackie', grok: '비서실장', muse: '뮤즈', claude: '클로드', gemini: '제미니', pickle: '피클' };
+
+  // '전체' 탭 + 공지 + 업무별 1~10번 채널
+  const CHANNELS = [
+    '전체',
+    '공지',
+    '1. 경제 블로그(연말정산·배당)',
+    '2. 사연 아리랑',
+    '3. 경제 유튜브',
+    '4. 애드센스',
+    '5. 당근 카페',
+    '6. 당근 인플루언서',
+    '7. 세시간전 수익화',
+    '8. 부모님 돌봄 블로그(네이버)',
+    '9. 부모님 돌봄 계산기(티스토리)',
+    '10. 시니어 정보 쇼츠'
+  ];
+
+  const $ = (sel) => document.querySelector(sel);
+
+  const els = {
+    gate: $('#gate'),
+    gateForm: $('#gateForm'),
+    gateBtn: $('#gateBtn'),
+    tokenInput: $('#tokenInput'),
+    gateError: $('#gateError'),
+    app: $('#app'),
+    tabs: $('#tabs'),
+    searchInput: $('#searchInput'),
+    searchClear: $('#searchClear'),
+    searchCount: $('#searchCount'),
+    searchRecipient: $('#searchRecipient'),
+    searchLimit: $('#searchLimit'),
+    messages: $('#messages'),
+    newMsgBtn: $('#newMsgBtn'),
+    roomMeta: $('#roomMeta'),
+    status: $('#status'),
+    senderSelect: $('#senderSelect'),
+    senderLock: $('#senderLock'),
+    channelSelect: $('#channelSelect'),
+    recipientChips: $('#recipientChips'),
+    handoffForm: $('#handoffForm'),
+    handoffProject: $('#handoffProject'),
+    handoffTask: $('#handoffTask'),
+    handoffDone: $('#handoffDone'),
+    handoffNotion: $('#handoffNotion'),
+    handoffLinks: $('#handoffLinks'),
+    handoffJackie: $('#handoffJackie'),
+    handoffHint: $('#handoffHint'),
+    modeText: $('#modeText'),
+    modeHandoff: $('#modeHandoff'),
+    text: $('#text'),
+    send: $('#send'),
+    splitHint: $('#splitHint'),
+    apiBtn: $('#apiBtn'),
+    apiModal: $('#apiModal'),
+    apiClose: $('#apiClose'),
+    apiBase: $('#apiBase'),
+    apiCode: $('#apiCode'),
+    apiCopy: $('#apiCopy'),
+    apiLegend: $('#apiLegend'),
+    apiChannels: $('#apiChannels'),
+    logoutBtn: $('#logoutBtn'),
+    notifyBtn: $('#notifyBtn'),
+    mentionBadge: $('#mentionBadge'),
+    mentionBadgeCount: $('#mentionBadgeCount'),
+    notifyToast: $('#notifyToast'),
+    notifyToastMain: $('#notifyToastMain'),
+    notifyToastTitle: $('#notifyToastTitle'),
+    notifyToastBody: $('#notifyToastBody'),
+    notifyToastClose: $('#notifyToastClose'),
+    toast: $('#toast')
+  };
+
+  const state = {
+    token: '',
+    messages: [],
+    activeChannel: '전체',
+    sender: 'Jackie',
+    viewer: null,
+    channel: '전체',
+    recipients: [],
+    query: '',
+    searchRecipient: '',
+    limit: SEARCH_LIMIT_DEFAULT,
+    handoffProjectAuto: true,
+    signature: '',
+    sending: false,
+    mode: 'text',
+    polling: null,
+    codeTab: 'read',
+    unread: 0,
+    notified: { unread: [], toastMessage: null },
+    notifyOn: false,
+    titleCount: 0
+  };
+
+  const canonicalName = (name) => SENDER_ALIASES[String(name || '').trim().toLowerCase()] || String(name || '').trim();
+
+  // 지금 로그인한 사람 — AI 토큰이면 그 AI, Jackie 면 Jackie. (viewer.name 도 받아 줌)
+  const myName = () => canonicalName((state.viewer && (state.viewer.sender || state.viewer.name)) || 'Jackie') || 'Jackie';
+
+  // 메시지의 받는 사람(예전 이름이 섞여 있어도 새 이름으로 맞춥니다).
+  const recipientsOf = (m) => (Array.isArray(m?.recipients) ? m.recipients.map(canonicalName).filter(Boolean) : []);
+
+  const personOf = (name) => {
+    const canonical = canonicalName(name);
+    return PEOPLE.find((p) => p.name === canonical) || { name: canonical || '?', color: '#64748b', mark: (canonical || '?').slice(0, 1) };
+  };
+
+  // 사람의 대표 심볼을 담은 작은 원(또는 아바타)을 만듭니다.
+  // 3D 아바타 사진(avatar)이 있으면 사진을, 없으면 인라인 SVG 심볼을 그립니다.
+  // 모르는 발신자는 기존처럼 이름 첫 글자로 대신합니다.
+  function symbolBadge(person, className) {
+    const badge = document.createElement('span');
+    badge.className = className;
+    if (person.avatar) {
+      badge.classList.add('photo');
+      const img = document.createElement('img');
+      img.src = person.avatar;
+      img.alt = person.name;
+      img.decoding = 'async';
+      badge.appendChild(img);
+    } else {
+      badge.style.background = person.bg || person.color;
+      if (person.icon) badge.innerHTML = person.icon;
+      else badge.textContent = person.mark || '?';
+    }
+    return badge;
+  }
+
+  // 내 메시지(오른쪽 정렬) — 예전 Jarvis 메시지도 내 것으로 봅니다.
+  const isMine = (sender) => personOf(sender).name === 'Jackie';
+
+  // ---------------------------------------------------------------- 공통 UI
+  let toastTimer = null;
+
+  function toast(message) {
+    els.toast.textContent = message;
+    els.toast.hidden = false;
+    requestAnimationFrame(() => els.toast.classList.add('show'));
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      els.toast.classList.remove('show');
+      setTimeout(() => { els.toast.hidden = true; }, 220);
+    }, 2400);
+  }
+
+  function setStatus(kind, label) {
+    els.status.classList.toggle('online', kind === 'online');
+    els.status.classList.toggle('offline', kind === 'offline');
+    els.status.querySelector('span').textContent = label || (kind === 'online' ? '연결됨' : kind === 'offline' ? '끊김' : '연결 중');
+  }
+
+  function showGateError(message) {
+    els.gateError.textContent = message || '';
+  }
+
+  function timeLabel(iso) {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function dayLabel(iso) {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    const today = new Date();
+    const startOf = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const diff = Math.round((startOf(today) - startOf(d)) / 86400000);
+    if (diff === 0) return '오늘';
+    if (diff === 1) return '어제';
+    const weekday = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+    return `${d.getMonth() + 1}월 ${d.getDate()}일 (${weekday})`;
+  }
+
+  function dayKey(iso) {
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? '' : `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  }
+
+  // ---------------------------------------------------------------- 로그인
+  /**
+   * R1 보완 — 서버가 내려준 viewer 로 '보내는 사람' 을 맞춥니다.
+   *  · locked(AI 토큰·STRICT_AI_TOKEN_AUTH) 이면 그 이름으로 고정하고 바꿀 수 없게 합니다.
+   *  · Jackie 의 방 비밀번호(전환 기간)에는 기존처럼 보내는 사람을 고를 수 있습니다.
+   */
+  function applyViewer() {
+    const viewer = state.viewer;
+    const locked = Boolean(viewer && viewer.locked);
+    const sender = viewer && viewer.sender ? viewer.sender : 'Jackie';
+
+    state.sender = locked ? sender : 'Jackie';
+    els.senderSelect.value = state.sender;
+    els.senderSelect.disabled = locked;
+    els.senderSelect.title = locked ? `이 토큰은 '${sender}' 명의로만 보낼 수 있습니다.` : '';
+
+    if (els.senderLock) {
+      els.senderLock.hidden = !locked;
+      els.senderLock.textContent = locked ? `🔒 작성자 고정: ${sender}` : '';
+    }
+  }
+
+  async function enter(token) {
+    els.gateBtn.disabled = true;
+    els.gateBtn.textContent = '확인 중…';
+    showGateError('');
+    try {
+      const res = await fetch('/api/messages?limit=1', {
+        headers: { 'x-room-token': token },
+        cache: 'no-store'
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) throw new Error('비밀번호 또는 AI 토큰이 올바르지 않습니다. 값을 확인해 주세요.');
+      if (!res.ok) throw new Error(data.error || `연결 실패 (${res.status})`);
+
+      state.token = token;
+      state.viewer = data.viewer || null;
+      state.messages = Array.isArray(data.messages) ? data.messages : [];
+      localStorage.setItem(TOKEN_KEY, token);
+      els.gate.hidden = true;
+      els.app.hidden = false;
+      els.tokenInput.value = '';
+      setStatus('online');
+      applyViewer();
+      loadNotifyPref();
+      renderTabs();
+      renderMessages({ force: true });
+      await loadMessages({ force: true, quiet: false });
+      openFromUrl();
+      startPolling();
+    } catch (error) {
+      showGateError(error.message);
+      setStatus('offline');
+    } finally {
+      els.gateBtn.disabled = false;
+      els.gateBtn.textContent = '입장하기';
+    }
+  }
+
+  function logout(message) {
+    stopPolling();
+    const leavingName = myName();
+    state.token = '';
+    state.viewer = null;
+    state.sender = 'Jackie';
+    state.messages = [];
+    state.signature = '';
+    state.query = '';
+    state.searchRecipient = '';
+    state.recipients = [];
+    if (els.searchInput) els.searchInput.value = '';
+    if (els.searchRecipient) els.searchRecipient.value = '';
+    if (els.searchClear) els.searchClear.hidden = true;
+    if (els.searchCount) els.searchCount.hidden = true;
+    renderRecipientChips();
+    localStorage.removeItem(TOKEN_KEY);
+    els.senderSelect.disabled = false;
+    els.senderSelect.value = 'Jackie';
+    els.senderSelect.title = '';
+    if (els.senderLock) {
+      els.senderLock.hidden = true;
+      els.senderLock.textContent = '';
+    }
+    els.app.hidden = true;
+    els.gate.hidden = false;
+    els.messages.innerHTML = '';
+    els.newMsgBtn.hidden = true;
+    // 다음 로그인은 일반 텍스트 모드에서 시작합니다. (카드 칸도 비움)
+    clearHandoffForm();
+    els.text.value = '';
+    collapseText();
+    setComposerMode('text', { focus: false });
+    // 알림 정리 — 타이머·토스트·배지·제목 배지를 모두 되돌립니다.
+    dismissNotifyToast();
+    state.notified.unread = [];
+    state.notified.toastMessage = null;
+    renderMentionBadge();
+    setTitleBadge(0);
+    // 다음 로그인 때 나간 사이의 과거 메시지로 알림이 몰리지 않게 커서도 지웁니다.
+    writeNotifyCursor(null, leavingName);
+    state.notifyOn = false;
+    renderNotifyButton();
+    setStatus('offline', '로그아웃');
+    if (message) showGateError(message);
+    els.tokenInput.focus();
+  }
+
+  // ---------------------------------------------------------------- 불러오기
+  async function loadMessages({ force = false, quiet = false } = {}) {
+    if (!state.token) return false;
+    try {
+      const res = await fetch(`/api/messages?limit=${state.limit}`, {
+        headers: { 'x-room-token': state.token },
+        cache: 'no-store'
+      });
+      if (res.status === 401) {
+        logout('다시 로그인해 주세요. (인증이 만료되었습니다)');
+        return false;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `불러오기 실패 (${res.status})`);
+
+      const list = Array.isArray(data.messages) ? data.messages : [];
+      const newSignature = `${list.length}:${list.length ? list[list.length - 1].id : ''}`;
+      const changed = newSignature !== state.signature;
+
+      state.messages = list;
+      state.signature = newSignature;
+      setStatus('online');
+      handleIncomingMessages(list);
+
+      if (changed || force) {
+        const atBottom = isNearBottom();
+        if (changed && !atBottom && !force) state.unread += 1;
+        renderTabs();
+        renderMessages({ force });
+        if (changed && atBottom) state.unread = 0;
+        updateMeta();
+      }
+      return true;
+    } catch (error) {
+      setStatus('offline', '연결 끊김');
+      if (!quiet) toast(error.message || '연결이 불안정합니다.');
+      return false;
+    }
+  }
+
+  function updateMeta() {
+    const channelText = state.activeChannel === '전체' ? '#전체' : `#${state.activeChannel}`;
+    els.roomMeta.textContent = `${channelText} · 메시지 ${state.messages.length}개 · 5초 자동 갱신`;
+  }
+
+  // 최근 대화 개수를 바꾸면 서버에서 그 개수만큼 다시 불러와 목록·검색·받는 사람 필터에 바로 반영합니다.
+  async function changeLimit(value) {
+    const next = SEARCH_LIMITS.includes(Number(value)) ? Number(value) : SEARCH_LIMIT_DEFAULT;
+    state.limit = next;
+    if (els.searchLimit) els.searchLimit.value = String(next);
+    if (!state.token) return;
+    const ok = await loadMessages({ force: true, quiet: true });
+    if (ok) toast(next === 1000 ? '최근 대화 1,000개까지 불러왔어요' : `최근 대화 ${next}개를 불러왔어요`);
+  }
+
+  function startPolling() {
+    stopPolling();
+    state.polling = setInterval(() => {
+      // 탭이 백그라운드여도 새 메시지를 확인해 알림·제목 배지가 동작하게 합니다.
+      if (!state.token) return;
+      loadMessages();
+    }, POLL_MS);
+  }
+
+  function stopPolling() {
+    if (state.polling) clearInterval(state.polling);
+    state.polling = null;
+  }
+
+  // ---------------------------------------------------------------- 탭
+  function renderTabs() {
+    els.tabs.innerHTML = '';
+    for (const channel of CHANNELS) {
+      const count = channel === '전체'
+        ? state.messages.length
+        : state.messages.filter((m) => m.channel === channel).length;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `tab${state.activeChannel === channel ? ' active' : ''}`;
+      button.dataset.channel = channel;
+      button.textContent = `#${channel}`;
+      const badge = document.createElement('span');
+      badge.className = 'count';
+      badge.textContent = count ? String(count) : '';
+      button.appendChild(badge);
+      button.addEventListener('click', () => setActiveChannel(channel));
+      els.tabs.appendChild(button);
+    }
+  }
+
+  function setActiveChannel(channel) {
+    state.activeChannel = channel;
+    state.unread = 0;
+    els.newMsgBtn.hidden = true;
+    if (channel !== '전체') {
+      state.channel = channel;
+      els.channelSelect.value = channel;
+      syncHandoffProject();
+    }
+    renderTabs();
+    renderMessages({ force: true });
+    updateMeta();
+  }
+
+  // ---------------------------------------------------------------- 받는 사람
+  // 아무도 고르지 않으면 '전체'. 여러 명을 톡톡 눌러 중복 선택/해제합니다.
+  function renderRecipientChips() {
+    const box = els.recipientChips;
+    if (!box) return;
+    box.innerHTML = '';
+
+    const all = document.createElement('button');
+    all.type = 'button';
+    all.className = `recipient-chip all${state.recipients.length ? '' : ' active'}`;
+    all.dataset.recipient = '';
+    all.textContent = '전체';
+    all.title = '받는 사람 없음 — 전체에게';
+    all.setAttribute('aria-pressed', state.recipients.length ? 'false' : 'true');
+    all.addEventListener('click', () => {
+      state.recipients = [];
+      renderRecipientChips();
+    });
+    box.appendChild(all);
+
+    for (const person of PEOPLE) {
+      const on = state.recipients.includes(person.name);
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = `recipient-chip${on ? ' active' : ''}`;
+      chip.dataset.recipient = person.name;
+      chip.title = `받는 사람: ${person.name}`;
+      chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+      chip.appendChild(symbolBadge(person, 'mini-icon'));
+      chip.appendChild(document.createTextNode(person.name));
+      chip.addEventListener('click', () => toggleRecipient(person.name));
+      box.appendChild(chip);
+    }
+  }
+
+  function toggleRecipient(name) {
+    const picked = new Set(state.recipients);
+    if (picked.has(name)) picked.delete(name);
+    else picked.add(name);
+    // 항상 참여자 목록 순서로 저장합니다. (보내는 본문이 사람마다 달라지지 않게)
+    state.recipients = PEOPLE.filter((p) => picked.has(p.name)).map((p) => p.name);
+    renderRecipientChips();
+  }
+
+  // ---------------------------------------------------------------- 메시지 렌더
+  function isNearBottom() {
+    const el = els.messages;
+    return el.scrollHeight - el.scrollTop - el.clientHeight < 90;
+  }
+
+  function scrollToBottom() {
+    els.messages.scrollTop = els.messages.scrollHeight;
+  }
+
+  function appendRichText(container, text) {
+    const pattern = /(https?:\/\/[^\s<>"']+|@[A-Za-z0-9_가-힣]+)/g;
+    const pieces = String(text).split(pattern);
+    for (const piece of pieces) {
+      if (!piece) continue;
+      if (/^https?:\/\//.test(piece)) {
+        const a = document.createElement('a');
+        a.href = piece;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = piece;
+        container.appendChild(a);
+      } else if (/^@/.test(piece)) {
+        const span = document.createElement('span');
+        span.className = 'mention';
+        span.textContent = piece;
+        container.appendChild(span);
+      } else {
+        container.appendChild(document.createTextNode(piece));
+      }
+    }
+  }
+
+  // ---- 인계 카드 (테스트에서 그대로 추출해 검증합니다) ----
+  const HANDOFF_FIELDS = [
+    ['project', '프로젝트'],
+    ['task', '할 일'],
+    ['doneCriteria', '완료 기준'],
+    ['notionLogId', '노션 로그 ID'],
+    ['jackieMessageId', 'Jackie 원문 메시지 ID']
+  ];
+  const HANDOFF_LINK_MAX = 18;
+  const HANDOFF_URL_MAX = 2000;
+
+  // 인계 카드 '프로젝트' 드롭다운 — 00-2_에이전트_소통_지침.md 3절 노션 프로젝트 값 기준.
+  // 화면 <select id="handoffProject"> 옵션과 같은 목록입니다. (테스트가 둘을 대조합니다)
+  const HANDOFF_PROJECTS = [
+    { value: '공통', label: '공통 (여러 프로젝트 공통)', channel: '' },
+    { value: '경제블로그', label: '경제블로그 (#1. 경제 블로그)', channel: '1' },
+    { value: '사연아리랑', label: '사연아리랑 (#2. 사연 아리랑)', channel: '2' },
+    { value: '돈되는60초', label: '돈되는60초 (#3. 경제 유튜브)', channel: '3' },
+    { value: '티스토리', label: '티스토리 (#4. 애드센스)', channel: '4' },
+    { value: '당근', label: '당근 (#5·6 당근)', channel: '5' },
+    { value: '숙소체크인', label: '숙소체크인 (#7. 세시간전 수익화)', channel: '7' },
+    { value: '부모님돌봄(네이버)', label: '부모님돌봄(네이버) (#8. 부모님 돌봄 네이버)', channel: '8' },
+    { value: '부모님돌봄(티스토리)', label: '부모님돌봄(티스토리) (#9. 부모님 돌봄 티스토리)', channel: '9' },
+    { value: '시니어쇼츠', label: '시니어쇼츠 (#10. 시니어 정보 쇼츠)', channel: '10' }
+  ];
+  // '#5·6 당근' 처럼 한 프로젝트가 여러 채널을 맡습니다. (6번 당근 인플루언서 → 당근)
+  const HANDOFF_PROJECT_CHANNEL_ALIASES = { 6: '5' };
+  const HANDOFF_PROJECT_FALLBACK = '공통';
+
+  /** 채널 이름('#5. 당근 카페' 등)에 맞는 프로젝트 값 — #전체·#공지·모르는 채널은 '공통'. */
+  function handoffProjectForChannel(channel) {
+    const matched = String(channel || '').trim().match(/^#?\s*(\d{1,2})\s*\./);
+    const number = matched ? String(Number(matched[1])) : '';
+    const key = HANDOFF_PROJECT_CHANNEL_ALIASES[number] || number;
+    const found = HANDOFF_PROJECTS.find((item) => item.channel && item.channel === key);
+    return found ? found.value : HANDOFF_PROJECT_FALLBACK;
+  }
+
+  /** type 이 handoff 이고 handoff 가 객체일 때만 카드로 그립니다. (일반 텍스트 메시지는 예전 그대로) */
+  function handoffOf(message) {
+    if (!message || message.type !== 'handoff') return null;
+    const h = message.handoff;
+    if (!h || typeof h !== 'object' || Array.isArray(h)) return null;
+    return h;
+  }
+
+  /** http(s) 주소만 통과 — javascript:·data:·상대경로는 버립니다. (XSS 방지) */
+  function safeHttpUrl(value) {
+    const raw = typeof value === 'string' ? value.trim() : '';
+    if (!raw || raw.length > HANDOFF_URL_MAX) return '';
+    if (!/^https?:\/\//i.test(raw)) return '';
+    try {
+      const parsed = new URL(raw);
+      return /^https?:$/.test(parsed.protocol) ? parsed.href : '';
+    } catch {
+      return '';
+    }
+  }
+
+  /** 입력된 링크 하나를 http(s) 주소로 보정합니다. ('www.x.com' → https://…, 그 외 스킴은 버림) */
+  function normalizeHandoffLink(value) {
+    const raw = typeof value === 'string' ? value.trim() : '';
+    if (!raw) return '';
+    if (/^https?:\/\//i.test(raw)) return safeHttpUrl(raw);
+    if (/^(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[/?#]\S*)?$/i.test(raw)) return safeHttpUrl(`https://${raw}`);
+    return '';
+  }
+
+  /** 자료 링크 입력(줄바꿈·쉼표 구분)을 낱개 주소로 나눕니다. */
+  function splitHandoffLinks(value) {
+    return String(value || '')
+      .split(/[\s,，、;；]+/)
+      .map((piece) => piece.trim())
+      .filter(Boolean);
+  }
+
+  /** 카드에 표시할 값 목록 — 빈 칸은 넣지 않습니다. */
+  function handoffFieldList(handoff) {
+    const fields = [];
+    for (const [key, label] of HANDOFF_FIELDS) {
+      const value = typeof handoff?.[key] === 'string' ? handoff[key].trim() : '';
+      if (value) fields.push({ key, label, value });
+    }
+    const links = (Array.isArray(handoff?.links) ? handoff.links : [])
+      .map(normalizeHandoffLink)
+      .filter(Boolean)
+      .slice(0, HANDOFF_LINK_MAX);
+    return { fields, links };
+  }
+
+  /** 서버가 text 를 비웠을 때 만드는 한 줄 요약 — 카드와 중복 표시하지 않으려고 씁니다. */
+  function handoffAutoText(handoff) {
+    const parts = [handoff?.project, handoff?.task]
+      .map((value) => (typeof value === 'string' ? value.trim() : ''))
+      .filter(Boolean)
+      .join(' - ');
+    return parts ? `[인계] ${parts}` : '';
+  }
+
+  /** 카드에 덧붙일 메모. 자동 생성된 text(=[인계] …)는 카드 내용과 겹치므로 숨깁니다. */
+  function handoffMemo(message) {
+    const memo = String(message?.text ?? '').trim();
+    if (!memo) return '';
+    return memo === handoffAutoText(handoffOf(message) || {}) ? '' : memo;
+  }
+  // ---- 인계 카드 끝 ----
+
+  /** 말풍선 안에 들어가는 인계 카드(📋 업무 인계). 모든 값은 textContent 로 넣어 XSS 를 막습니다. */
+  function handoffCard(message) {
+    const handoff = handoffOf(message) || {};
+    const { fields, links } = handoffFieldList(handoff);
+    const memo = handoffMemo(message);
+
+    const card = document.createElement('div');
+    card.className = 'handoff-card';
+
+    const badge = document.createElement('span');
+    badge.className = 'handoff-badge';
+    badge.textContent = '📋 업무 인계';
+    card.appendChild(badge);
+
+    const project = typeof handoff.project === 'string' ? handoff.project.trim() : '';
+    const title = document.createElement('div');
+    title.className = 'handoff-title';
+    title.textContent = project || '인계 카드';
+    card.appendChild(title);
+
+    if (fields.length || links.length) {
+      const rows = document.createElement('dl');
+      rows.className = 'handoff-rows';
+
+      for (const field of fields) {
+        if (field.key === 'project') continue; // 프로젝트는 제목으로 이미 표시
+        const row = document.createElement('div');
+        row.className = 'handoff-row';
+        const dt = document.createElement('dt');
+        dt.textContent = field.label;
+        const dd = document.createElement('dd');
+        if (field.key === 'notionLogId' || field.key === 'jackieMessageId') dd.className = 'is-id';
+        dd.textContent = field.value;
+        row.appendChild(dt);
+        row.appendChild(dd);
+        rows.appendChild(row);
+      }
+
+      if (links.length) {
+        const row = document.createElement('div');
+        row.className = 'handoff-row';
+        const dt = document.createElement('dt');
+        dt.textContent = '자료 링크';
+        const dd = document.createElement('dd');
+        const list = document.createElement('ul');
+        list.className = 'handoff-links';
+        for (const url of links) {
+          const item = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = url;
+          item.appendChild(link);
+          list.appendChild(item);
+        }
+        dd.appendChild(list);
+        row.appendChild(dt);
+        row.appendChild(dd);
+        rows.appendChild(row);
+      }
+
+      card.appendChild(rows);
+    } else if (!memo) {
+      const empty = document.createElement('div');
+      empty.className = 'handoff-empty';
+      empty.textContent = '카드에 적힌 항목이 없어요.';
+      card.appendChild(empty);
+    }
+
+    if (memo) {
+      const note = document.createElement('div');
+      note.className = 'handoff-memo';
+      appendRichText(note, memo);
+      card.appendChild(note);
+    }
+
+    return card;
+  }
+
+  function messageNode(m) {
+    const person = personOf(m.sender);
+    const mine = isMine(m.sender);
+    const addressed = isAddressedToMe(m, myName());
+
+    const row = document.createElement('div');
+    row.className = `msg${mine ? ' mine' : ''}${addressed ? ' addressed' : ''}`;
+    if (m.id) row.dataset.id = String(m.id);
+
+    const avatar = symbolBadge(person, 'avatar');
+    avatar.title = person.name;
+
+    const body = document.createElement('div');
+    body.className = 'msg-body';
+
+    const head = document.createElement('div');
+    head.className = 'msg-head';
+
+    const name = document.createElement('span');
+    name.className = 'msg-name';
+    name.style.color = person.color;
+    name.textContent = person.name;
+    head.appendChild(name);
+
+    if (m.auto) {
+      const badge = document.createElement('span');
+      badge.className = 'auto-badge';
+      badge.textContent = '자동 응답';
+      head.appendChild(badge);
+    }
+
+    const to = recipientsOf(m);
+    if (to.length) {
+      const badge = document.createElement('span');
+      badge.className = 'to-badge';
+      const label = `→ ${to.join(', ')}`;
+      badge.textContent = label;
+      badge.title = `받는 사람: ${to.join(', ')}`;
+      head.appendChild(badge);
+    }
+
+    if (state.activeChannel === '전체') {
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.textContent = `#${m.channel || '전체'}`;
+      head.appendChild(chip);
+    }
+
+    if (addressed) {
+      const badge = document.createElement('span');
+      badge.className = 'to-me-badge';
+      badge.textContent = '💬 나에게 온 메시지';
+      badge.title = `${myName()}님에게 온 메시지`;
+      head.appendChild(badge);
+    }
+
+    const time = document.createElement('span');
+    time.className = 'msg-time';
+    time.textContent = timeLabel(m.ts);
+    head.appendChild(time);
+
+    // 말풍선 하나를 지우는 버튼. 실제 삭제는 confirm 후 DELETE /api/messages?id=…
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'del-btn';
+    del.title = '이 메시지 삭제';
+    del.setAttribute('aria-label', '메시지 삭제');
+    del.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" /><path d="M10 11v6" /><path d="M14 11v6" />' +
+      '</svg>';
+    del.addEventListener('click', () => deleteMessage(m));
+    head.appendChild(del);
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    if (handoffOf(m)) {
+      // R7 — 인계 카드는 말풍선 안의 구조화된 카드로 보여 줍니다.
+      bubble.appendChild(handoffCard(m));
+    } else {
+      appendRichText(bubble, m.text);
+    }
+
+    body.appendChild(head);
+    body.appendChild(bubble);
+
+    // .msg.mine 은 flex-direction: row-reverse 라서 아바타가 오른쪽 끝에 옵니다.
+    row.appendChild(avatar);
+    row.appendChild(body);
+    return row;
+  }
+
+  // ---------------------------------------------------------------- 검색
+  const currentQuery = () => String(state.query || '').trim().toLowerCase();
+
+  function matchesQuery(m, q) {
+    if (!q) return true;
+    if (
+      String(m.text || '').toLowerCase().includes(q) ||
+      String(m.sender || '').toLowerCase().includes(q) ||
+      canonicalName(m.sender).toLowerCase().includes(q) ||
+      recipientsOf(m).some((name) => name.toLowerCase().includes(q))
+    ) {
+      return true;
+    }
+    // R7 — 인계 카드 내부 필드도 검색합니다. (서버의 q 와 같은 범위)
+    const handoff = handoffOf(m);
+    if (!handoff) return false;
+    const { fields, links } = handoffFieldList(handoff);
+    return fields.some((field) => field.value.toLowerCase().includes(q)) || links.some((url) => url.toLowerCase().includes(q));
+  }
+
+  // ---- 받는 사람 매칭 (테스트에서 그대로 추출해 검증합니다) ----
+  // 받는 사람 필터는 recipients 배열뿐 아니라 예전 방식인 본문 @멘션도 함께 찾습니다.
+  // (recipients 가 생기기 전에 '@비서실장', '@grok' 처럼 멘션으로 보낸 메시지가 0건으로 보이던 문제)
+  const MENTION_ALIASES = {
+    Jackie: ['jackie', 'jarvis'],
+    '뮤즈': ['뮤즈', 'muse'],
+    '클로드': ['클로드', 'claude'],
+    '제미니': ['제미니', 'gemini'],
+    '비서실장': ['비서실장', 'grok'],
+    '피클': ['피클', 'pickle']
+  };
+  // '@이름' 뒤에 한글·영문·숫자가 이어지면 다른 낱말(예: @제미니봇)로 보고 넘깁니다.
+  const MENTION_TAIL = /[0-9a-z가-힣_]/i;
+  // 다만 '@비서실장님' 처럼 호칭이 붙은 경우는 같은 사람을 부른 것으로 봅니다.
+  const MENTION_HONORIFIC = /^[님씨]/;
+
+  function hasMention(text, name) {
+    const tokens = MENTION_ALIASES[canonicalName(name)];
+    if (!tokens) return false;
+    const src = String(text || '').toLowerCase();
+    if (!src.includes('@')) return false;
+
+    return tokens.some((token) => {
+      const needle = `@${token.toLowerCase()}`;
+      let at = src.indexOf(needle);
+      while (at !== -1) {
+        const tail = src.charAt(at + needle.length);
+        if (!tail || !MENTION_TAIL.test(tail) || MENTION_HONORIFIC.test(tail)) return true;
+        at = src.indexOf(needle, at + 1);
+      }
+      return false;
+    });
+  }
+
+  // 검색 바의 받는 사람 필터 — recipients 에 고른 사람이 있거나, 본문에 그 사람 @멘션이 있으면 포함
+  function matchesRecipient(m, name) {
+    if (!name) return true;
+    const target = canonicalName(name);
+    return recipientsOf(m).includes(target) || hasMention(m.text, target);
+  }
+  // ---- 받는 사람 매칭 끝 ----
+
+  // ---- 알림 대상 판별·새 메시지 감지 (테스트에서 그대로 추출해 검증합니다) ----
+  /**
+   * 지금 로그인한 사람(myName)에게 온 메시지인지 판별합니다.
+   *  · 내가 보낸 메시지(msg.sender === myName)는 제외
+   *  · msg.recipients 에 myName 이 있거나(대소문자 무시)
+   *  · 본문에 @myName 멘션이 있으면(대소문자 무시, 예전 이름도 같은 사람) 나에게 온 메시지
+   */
+  function isAddressedToMe(msg, myName) {
+    if (!msg || typeof msg !== 'object') return false;
+    const me = canonicalName(myName || 'Jackie');
+    if (!me) return false;
+    if (canonicalName(msg.sender).toLowerCase() === me.toLowerCase()) return false;
+
+    const to = recipientsOf(msg);
+    if (to.some((name) => String(name).toLowerCase() === me.toLowerCase())) return true;
+
+    const src = String(msg.text || '').toLowerCase();
+    if (!src.includes('@')) return false;
+    // MENTION_ALIASES 에 없는 이름(AI 토큰으로 로그인한 임의의 이름)도 그 이름 그대로 찾습니다.
+    const tokens = (MENTION_ALIASES[me] || [me]).map((token) => String(token).toLowerCase()).filter(Boolean);
+    return tokens.some((token) => {
+      const needle = `@${token}`;
+      let at = src.indexOf(needle);
+      while (at !== -1) {
+        const tail = src.charAt(at + needle.length);
+        if (!tail || !MENTION_TAIL.test(tail) || MENTION_HONORIFIC.test(tail)) return true;
+        at = src.indexOf(needle, at + 1);
+      }
+      return false;
+    });
+  }
+
+  /** 메시지 시각(ms) — 값이 없거나 이상하면 0 */
+  function messageTs(msg) {
+    const t = Date.parse(msg && msg.ts);
+    return Number.isNaN(t) ? 0 : t;
+  }
+
+  /**
+   * 마지막으로 확인한 위치(cursor = { lastId, lastAt }) 이후에 도착한 메시지만 골라냅니다.
+   * cursor 가 없으면 [] — 첫 방문은 지금 있는 메시지로 초기화하고 알림을 띄우지 않습니다.
+   */
+  function freshSince(messages, cursor) {
+    const list = Array.isArray(messages) ? messages : [];
+    if (!cursor || (!cursor.lastId && !cursor.lastAt)) return [];
+    const ids = list.map((m) => (m && m.id ? m.id : ''));
+    const index = cursor.lastId ? ids.indexOf(cursor.lastId) : -1;
+    if (index >= 0) return list.slice(index + 1);
+    // 마지막 id 가 불러온 범위 밖(1000건 밖·삭제)이면 시각으로 비교합니다.
+    const base = Number(cursor.lastAt) || 0;
+    if (!base) return [];
+    return list.filter((m) => messageTs(m) > base);
+  }
+
+  /** 목록의 맨 끝을 새 cursor 로 만듭니다. */
+  function cursorOf(messages) {
+    const list = Array.isArray(messages) ? messages : [];
+    const last = list.length ? list[list.length - 1] : null;
+    const lastAt = list.reduce((max, m) => Math.max(max, messageTs(m)), 0);
+    return { lastId: last && last.id ? last.id : null, lastAt: lastAt || Date.now() };
+  }
+
+  /** 시스템 알림 본문 — 메시지 앞부분 100자 한 줄 */
+  function notifyBody(msg) {
+    const text = String((msg && msg.text) || '').replace(/\s+/g, ' ').trim();
+    return text.length > NOTIFY_BODY_MAX ? `${text.slice(0, NOTIFY_BODY_MAX)}…` : text;
+  }
+  // ---- 알림 대상 판별 끝 ----
+
+  // ---------------------------------------------------------------- 새 메시지 알림
+  let notifyToastTimer = null;
+
+  const notifyCursorKey = (name = myName()) => `${NOTIFY_CURSOR_KEY}:${name}`;
+
+  function readNotifyCursor(name = myName()) {
+    try {
+      const raw = localStorage.getItem(notifyCursorKey(name));
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return null;
+      return { lastId: parsed.lastId || null, lastAt: Number(parsed.lastAt) || 0 };
+    } catch {
+      return null;
+    }
+  }
+
+  function writeNotifyCursor(cursor, name = myName()) {
+    try {
+      if (!cursor) localStorage.removeItem(notifyCursorKey(name));
+      else localStorage.setItem(notifyCursorKey(name), JSON.stringify({
+        lastId: cursor.lastId || null,
+        lastAt: Number(cursor.lastAt) || Date.now(),
+        updatedAt: new Date().toISOString()
+      }));
+    } catch {
+      /* localStorage 를 못 쓰는 환경(사생활 보호 모드)에서도 알림은 계속 동작합니다. */
+    }
+  }
+
+  /** 알림 버튼 상태 — on / off / blocked / unsupported */
+  function notifyState() {
+    if (!('Notification' in window)) return 'unsupported';
+    if (Notification.permission === 'denied') return 'blocked';
+    if (Notification.permission === 'granted' && state.notifyOn) return 'on';
+    return 'off';
+  }
+
+  function renderNotifyButton() {
+    if (!els.notifyBtn) return;
+    const kind = notifyState();
+    els.notifyBtn.classList.toggle('on', kind === 'on');
+    els.notifyBtn.classList.toggle('blocked', kind === 'blocked' || kind === 'unsupported');
+
+    const ico = kind === 'blocked' || kind === 'unsupported' ? '🔕' : '🔔';
+    const label = kind === 'on' ? '알림 켜짐'
+      : kind === 'blocked' ? '차단됨'
+        : kind === 'unsupported' ? '알림 미지원'
+          : '알림 켜기';
+
+    const iconEl = els.notifyBtn.querySelector('.notify-ico');
+    const labelEl = els.notifyBtn.querySelector('.notify-label');
+    if (iconEl) iconEl.textContent = ico;
+    if (labelEl) labelEl.textContent = label;
+    els.notifyBtn.setAttribute('aria-label', `${ico} ${label}`);
+    els.notifyBtn.title = kind === 'on'
+      ? '새 메시지가 오면 브라우저 알림으로 알려드려요. (다시 누르면 끕니다)'
+      : kind === 'blocked'
+        ? '브라우저에서 이 사이트 알림이 차단되어 있어요. 주소창 자물쇠 → 알림 허용으로 바꿔 주세요.'
+        : kind === 'unsupported'
+          ? '이 브라우저는 시스템 알림을 지원하지 않아 화면 안 알림만 보여요.'
+          : '새 메시지가 오면 브라우저 알림으로 알려드려요.';
+  }
+
+  function setNotifyOn(on) {
+    state.notifyOn = Boolean(on);
+    try { localStorage.setItem(NOTIFY_PREF_KEY, state.notifyOn ? '1' : '0'); } catch { /* 무시 */ }
+    renderNotifyButton();
+  }
+
+  // 새로고침해도 알림 설정을 유지합니다. (권한이 없어졌으면 꺼진 상태로 보입니다)
+  function loadNotifyPref() {
+    let pref = false;
+    try { pref = localStorage.getItem(NOTIFY_PREF_KEY) === '1'; } catch { pref = false; }
+    state.notifyOn = pref && 'Notification' in window && Notification.permission === 'granted';
+    if (state.notifyOn) ensureServiceWorker();
+    renderNotifyButton();
+  }
+
+  // 모바일 크롬은 페이지의 new Notification() 이 막혀 있어 ServiceWorkerRegistration.showNotification 이 필요합니다.
+  function ensureServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    try {
+      navigator.serviceWorker.register('/sw.js').catch(() => { /* 알림은 페이지 알림·토스트로 폴백 */ });
+    } catch {
+      /* 무시 */
+    }
+  }
+
+  async function toggleNotify() {
+    if (!('Notification' in window)) {
+      setNotifyOn(false);
+      toast('이 브라우저는 시스템 알림을 지원하지 않아요. 화면 안 알림으로 알려드릴게요.');
+      return;
+    }
+    if (Notification.permission === 'denied') {
+      setNotifyOn(false);
+      toast('브라우저에서 알림이 차단되어 있어요. 주소창 자물쇠 → 알림 허용으로 바꿔 주세요.');
+      return;
+    }
+    if (state.notifyOn && Notification.permission === 'granted') {
+      setNotifyOn(false);
+      toast('🔕 알림을 껐어요. 화면 안 알림은 계속 보여요.');
+      return;
+    }
+
+    let permission = Notification.permission;
+    if (permission === 'default') {
+      try {
+        permission = await Notification.requestPermission();
+      } catch {
+        permission = 'denied';
+      }
+    }
+    if (permission === 'granted') {
+      setNotifyOn(true);
+      ensureServiceWorker();
+      toast('🔔 알림을 켰어요. 새 메시지가 오면 브라우저로 알려드려요.');
+    } else {
+      setNotifyOn(false);
+      toast('알림이 허용되지 않았어요. 화면 안 알림으로 알려드릴게요.');
+    }
+  }
+
+  function notificationOptions(message) {
+    return {
+      body: notifyBody(message),
+      icon: NOTIFY_ICON,
+      badge: NOTIFY_ICON,
+      tag: message.id || undefined,
+      data: { id: message.id || null, channel: message.channel || '전체' },
+      renotify: false
+    };
+  }
+
+  /** 시스템 브라우저 알림 — 실패(권한·미지원·모바일 제한)해도 예외 없이 조용히 물러나고 토스트로 알립니다. */
+  async function sendSystemNotification(message) {
+    if (!state.notifyOn) return false;
+    if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+    const title = `[${message.channel || '전체'}] ${personOf(message.sender).name} → ${myName()}`;
+    const options = notificationOptions(message);
+
+    // 1) 서비스 워커 알림 (모바일 크롬·안드로이드에서도 동작)
+    try {
+      const registration = navigator.serviceWorker && navigator.serviceWorker.getRegistration
+        ? await navigator.serviceWorker.getRegistration()
+        : null;
+      if (registration && typeof registration.showNotification === 'function') {
+        await registration.showNotification(title, options);
+        return true;
+      }
+    } catch {
+      /* 아래 페이지 알림으로 폴백 */
+    }
+
+    // 2) 페이지 알림 (PC)
+    try {
+      const note = new Notification(title, options);
+      note.onclick = () => {
+        window.focus();
+        openAddressedMessage(message);
+        note.close();
+      };
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  // 탭 제목 배지 — 백그라운드일 때만 (N) AI 팀 단톡방
+  function setTitleBadge(count) {
+    const next = Math.max(0, Number(count) || 0);
+    state.titleCount = next;
+    document.title = next > 0 ? `(${next}) ${APP_TITLE}` : APP_TITLE;
+  }
+
+  function bumpTitleBadge(amount = 1) {
+    if (!document.hidden) return;
+    setTitleBadge(state.titleCount + amount);
+  }
+
+  function renderMentionBadge() {
+    if (!els.mentionBadge) return;
+    const count = state.notified.unread.length;
+    els.mentionBadge.hidden = count === 0 || !state.token;
+    if (els.mentionBadgeCount) els.mentionBadgeCount.textContent = count > 99 ? '99+' : String(count);
+    els.mentionBadge.title = `나에게 온 새 메시지 ${count}개`;
+    els.mentionBadge.setAttribute('aria-label', `나에게 온 새 메시지 ${count}개 보기`);
+  }
+
+  function pushMentionUnread(message) {
+    if (!message || !message.id) return;
+    if (!state.notified.unread.includes(message.id)) state.notified.unread.push(message.id);
+    renderMentionBadge();
+  }
+
+  function clearMentionUnread(id) {
+    if (id) state.notified.unread = state.notified.unread.filter((item) => item !== id);
+    renderMentionBadge();
+  }
+
+  function showNotifyToast(message, extra = 0) {
+    if (!message || !els.notifyToast) return;
+    state.notified.toastMessage = message;
+    els.notifyToastTitle.textContent = `💬 ${personOf(message.sender).name}님이 ${myName()}에게 메시지를 보냈어요`;
+    const body = notifyBody(message);
+    els.notifyToastBody.textContent = extra > 0 ? `${body} … 외 ${extra}개` : body;
+    els.notifyToast.hidden = false;
+    requestAnimationFrame(() => els.notifyToast.classList.add('show'));
+    clearTimeout(notifyToastTimer);
+    notifyToastTimer = setTimeout(dismissNotifyToast, 8000);
+  }
+
+  function dismissNotifyToast() {
+    clearTimeout(notifyToastTimer);
+    if (!els.notifyToast) return;
+    els.notifyToast.classList.remove('show');
+    setTimeout(() => {
+      if (els.notifyToast && !els.notifyToast.classList.contains('show')) els.notifyToast.hidden = true;
+    }, 220);
+  }
+
+  /** 나에게 온 새 메시지를 처리 — 배지·시스템 알림·토스트·탭 제목 배지 */
+  function announceAddressed(list) {
+    if (!Array.isArray(list) || !list.length) return;
+    const recent = list.slice(-NOTIFY_BURST_MAX); // 한꺼번에 몰리면 최근 3개만 개별 알림
+    const latest = list[list.length - 1];
+    const extra = list.length - recent.length;
+
+    for (const message of recent) {
+      pushMentionUnread(message);
+      sendSystemNotification(message);
+    }
+    if (document.hidden) setTitleBadge(state.titleCount + list.length);
+    showNotifyToast(latest, extra);
+  }
+
+  /**
+   * 새로 받아 온 목록에서 '나에게 온 새 메시지'만 골라 알립니다.
+   *  · 첫 방문(저장된 커서 없음)은 지금 최신 메시지로 기준만 잡습니다.
+   *  · 커서는 알림 전에 갱신해 같은 메시지로 두 번 알리지 않습니다.
+   */
+  function handleIncomingMessages(list) {
+    const cursor = readNotifyCursor();
+    if (!cursor) {
+      writeNotifyCursor(cursorOf(list));
+      return;
+    }
+    const fresh = freshSince(list, cursor);
+    if (!fresh.length) {
+      const next = cursorOf(list);
+      if (next.lastId !== cursor.lastId) writeNotifyCursor(next);
+      return;
+    }
+    writeNotifyCursor(cursorOf(list));
+
+    const addressed = fresh.filter((message) => isAddressedToMe(message, myName()));
+    if (addressed.length) announceAddressed(addressed);
+  }
+
+  /** 토스트·배지·알림 클릭 → 해당 채널로 가서 말풍선으로 스크롤 + 잠깐 반짝 */
+  function openAddressedMessage(message, { flash = true } = {}) {
+    if (!message || !message.id) return;
+    dismissNotifyToast();
+    try { window.focus(); } catch { /* 무시 */ }
+
+    const channel = message.channel || '전체';
+    if (state.activeChannel !== channel) setActiveChannel(channel);
+
+    // 검색·받는 사람 필터 때문에 말풍선이 숨겨져 있으면 풀어 줍니다.
+    if (state.query || state.searchRecipient) {
+      state.query = '';
+      state.searchRecipient = '';
+      if (els.searchInput) els.searchInput.value = '';
+      if (els.searchRecipient) els.searchRecipient.value = '';
+      renderMessages({ force: true });
+    }
+
+    setTitleBadge(0);
+    clearMentionUnread(message.id);
+
+    const node = Array.from(els.messages.querySelectorAll('.msg'))
+      .find((row) => row.dataset.id === String(message.id));
+    if (!node) {
+      toast('메시지를 찾지 못했어요. 잠시 후 다시 시도해 주세요.');
+      return;
+    }
+    node.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (flash) {
+      node.classList.add('flash');
+      setTimeout(() => node.classList.remove('flash'), 1800);
+    }
+  }
+
+  /** 서비스 워커 알림 클릭 → 열린 탭으로 이동 */
+  function openNotificationTarget(data = {}) {
+    const id = data.id ? String(data.id) : '';
+    if (!id) return;
+    const message = state.messages.find((m) => m.id === id) || { id, channel: data.channel || '전체', sender: '', text: '' };
+    openAddressedMessage(message);
+  }
+
+  /** 알림 클릭으로 새 창이 열렸을 때 (?msg=<id>&ch=<채널>) 그 메시지로 이동 */
+  function openFromUrl() {
+    try {
+      const params = new URLSearchParams(location.search);
+      const id = params.get('msg');
+      if (!id) return;
+      const message = state.messages.find((m) => m.id === id) || { id, channel: params.get('ch') || '전체' };
+      params.delete('msg');
+      params.delete('ch');
+      const query = params.toString();
+      history.replaceState(null, '', `${location.pathname}${query ? `?${query}` : ''}`);
+      openAddressedMessage(message);
+    } catch {
+      /* 주소를 읽지 못해도 채팅은 그대로 동작합니다. */
+    }
+  }
+
+  function renderMessages({ force = false, keepScroll = false } = {}) {
+    const el = els.messages;
+    const wasAtBottom = isNearBottom();
+    const prevTop = el.scrollTop;
+    el.innerHTML = '';
+
+    const q = currentQuery();
+    const to = state.searchRecipient || '';
+    const inChannel = state.activeChannel === '전체'
+      ? state.messages
+      : state.messages.filter((m) => m.channel === state.activeChannel);
+    const scoped = to ? inChannel.filter((m) => matchesRecipient(m, to)) : inChannel;
+    const list = q ? scoped.filter((m) => matchesQuery(m, q)) : scoped;
+    const searching = Boolean(q) || Boolean(to);
+
+    els.searchClear.hidden = !searching;
+    els.searchCount.hidden = !searching;
+    if (searching) els.searchCount.textContent = `${list.length}건 검색됨`;
+
+    if (!list.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      const strong = document.createElement('strong');
+      if (searching) {
+        strong.textContent = '검색 결과가 없어요';
+        empty.appendChild(strong);
+        const conditions = [];
+        if (String(state.query || '').trim()) conditions.push(`‘${String(state.query).trim()}’`);
+        if (to) conditions.push(`받는 사람 ${to}`);
+        empty.appendChild(document.createTextNode(`#${state.activeChannel} 안에서 ${conditions.join(' · ')} 조건에 맞는 메시지가 없습니다.`));
+      } else {
+        strong.textContent = state.activeChannel === '전체' ? '아직 대화가 없어요' : `#${state.activeChannel}에 글이 없어요`;
+        empty.appendChild(strong);
+        empty.appendChild(document.createTextNode('아래에서 첫 메시지를 보내 보세요.'));
+      }
+      el.appendChild(empty);
+    } else {
+      let lastDay = '';
+      for (const m of list) {
+        const key = dayKey(m.ts);
+        if (key !== lastDay) {
+          const divider = document.createElement('div');
+          divider.className = 'day';
+          divider.textContent = dayLabel(m.ts);
+          el.appendChild(divider);
+          lastDay = key;
+        }
+        el.appendChild(messageNode(m));
+      }
+    }
+
+    if (keepScroll) {
+      el.scrollTop = Math.min(prevTop, Math.max(0, el.scrollHeight - el.clientHeight));
+    } else if (searching) {
+      el.scrollTop = 0;
+      state.unread = 0;
+      els.newMsgBtn.hidden = true;
+    } else if (force || wasAtBottom) {
+      scrollToBottom();
+      state.unread = 0;
+      els.newMsgBtn.hidden = true;
+    } else if (state.unread > 0) {
+      els.newMsgBtn.textContent = `새 메시지 ${state.unread}개 ↓`;
+      els.newMsgBtn.hidden = false;
+    }
+    updateMeta();
+  }
+
+  // ---------------------------------------------------------------- 삭제
+  async function deleteMessage(m) {
+    if (!m || !m.id) {
+      toast('삭제할 메시지를 찾지 못했습니다.');
+      return;
+    }
+    if (!confirm('이 메시지를 삭제할까요?')) return;
+
+    try {
+      const res = await fetch(`/api/messages?id=${encodeURIComponent(m.id)}`, {
+        method: 'DELETE',
+        headers: { 'x-room-token': state.token },
+        cache: 'no-store'
+      });
+      if (res.status === 401) {
+        logout('다시 로그인해 주세요. (인증이 만료되었습니다)');
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 404) {
+        toast('이미 삭제되었거나 찾을 수 없는 메시지예요.');
+        await loadMessages({ force: true, quiet: true });
+        return;
+      }
+      if (!res.ok) throw new Error(data.error || `삭제 실패 (${res.status})`);
+
+      toast('메시지를 삭제했어요');
+      await loadMessages({ force: true, quiet: true });
+    } catch (error) {
+      toast(error.message || '삭제하지 못했습니다.');
+    }
+  }
+
+  // ---------------------------------------------------------------- 자동 분할
+  // ---- 자동 분할 (테스트에서 그대로 추출해 검증합니다) ----
+  // 4,000자를 넘는 글을 보낼 때 '\n\n' → '\n' → 공백 순서로 자연스럽게 끊고,
+  // 공백이 없는 긴 문자열은 정확히 4,000자에서 자릅니다. 각 조각은 4,000자를 넘지 않습니다.
+  function splitMessage(text, max = MAX_TEXT_LENGTH) {
+    const src = String(text ?? '');
+    if (!src) return [];
+    if (src.length <= max) return [src];
+
+    const chunks = [];
+    let rest = src;
+    while (rest.length > max) {
+      let cut = -1;
+      for (const sep of ['\n\n', '\n', ' ']) {
+        const index = rest.lastIndexOf(sep, max - sep.length);
+        if (index > 0) {
+          cut = index + sep.length;
+          break;
+        }
+      }
+      if (cut <= 0) cut = max;
+      const piece = rest.slice(0, cut).replace(/\s+$/, '');
+      if (piece) chunks.push(piece);
+      rest = rest.slice(cut).replace(/^\s+/, '');
+    }
+    if (rest) chunks.push(rest);
+    return chunks.length ? chunks : [src.slice(0, max)];
+  }
+
+  // 입력창 아래에 보여 줄 안내문 (4,000자 이하일 때는 빈 문자열)
+  function splitNotice(text) {
+    const trimmed = String(text ?? '').trim();
+    if (trimmed.length <= MAX_TEXT_LENGTH) return '';
+    return `${trimmed.length.toLocaleString('ko-KR')}자 · ${splitMessage(trimmed).length}개로 자동 분할 전송`;
+  }
+
+  function updateSplitHint() {
+    if (!els.splitHint) return;
+    const notice = splitNotice(els.text.value);
+    els.splitHint.textContent = notice;
+    els.splitHint.hidden = !notice;
+  }
+  // ---- 자동 분할 끝 ----
+
+  // ---------------------------------------------------------------- 전송
+  async function postMessageChunk(chunk, recipients) {
+    const res = await fetch('/api/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-room-token': state.token },
+      body: JSON.stringify({
+        sender: state.sender,
+        text: chunk,
+        channel: state.channel,
+        ...(recipients.length ? { recipients } : {})
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      const error = new Error('다시 로그인해 주세요. (인증이 만료되었습니다)');
+      error.unauthorized = true;
+      throw error;
+    }
+    if (!res.ok) throw new Error(data.error || `전송 실패 (${res.status})`);
+    return data;
+  }
+
+  // 인계 카드는 나누지 않고 한 번에 보냅니다. (text 는 카드에 덧붙는 추가 메모)
+  async function postHandoff(payload) {
+    const res = await fetch('/api/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-room-token': state.token },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      const error = new Error('다시 로그인해 주세요. (인증이 만료되었습니다)');
+      error.unauthorized = true;
+      throw error;
+    }
+    if (!res.ok) throw new Error(data.error || `전송 실패 (${res.status})`);
+    return data;
+  }
+
+  function readHandoffForm() {
+    return {
+      project: els.handoffProject.value.trim(),
+      task: els.handoffTask.value.trim(),
+      doneCriteria: els.handoffDone.value.trim(),
+      notionLogId: els.handoffNotion.value.trim(),
+      links: splitHandoffLinks(els.handoffLinks.value),
+      jackieMessageId: els.handoffJackie.value.trim()
+    };
+  }
+
+  function clearHandoffForm() {
+    for (const el of [els.handoffTask, els.handoffDone, els.handoffNotion, els.handoffLinks, els.handoffJackie]) {
+      if (el) el.value = '';
+    }
+    // 프로젝트는 비우지 않고 현재 채널에 맞는 값으로 돌려 놓습니다.
+    state.handoffProjectAuto = true;
+    syncHandoffProject({ force: true });
+    updateHandoffHint();
+  }
+
+  // 인계 카드 프로젝트 드롭다운 — 현재 보내는 채널의 프로젝트를 기본값으로 맞춥니다.
+  // (채널 '#전체'·'#공지'면 '공통'). 사용자가 직접 고른 뒤에는 덮어쓰지 않습니다.
+  function syncHandoffProject({ force = false } = {}) {
+    if (!els.handoffProject) return;
+    if (!force && !state.handoffProjectAuto) return;
+    els.handoffProject.value = handoffProjectForChannel(state.channel);
+    state.handoffProjectAuto = true;
+  }
+
+  // 자료 링크 칸에 적은 것 중 http(s) 주소로 읽히는 개수를 미리 보여 줍니다.
+  function updateHandoffHint() {
+    if (!els.handoffHint) return;
+    const pieces = splitHandoffLinks(els.handoffLinks.value);
+    if (!pieces.length) {
+      els.handoffHint.hidden = true;
+      els.handoffHint.textContent = '';
+      return;
+    }
+    const ok = pieces.filter((piece) => normalizeHandoffLink(piece)).length;
+    const bad = pieces.length - ok;
+    els.handoffHint.textContent = bad
+      ? `${ok}개 링크 인식 · http(s) 주소가 아닌 ${bad}개는 카드에서 빠집니다`
+      : `${ok}개 링크`;
+    els.handoffHint.hidden = false;
+  }
+
+  async function sendHandoff() {
+    if (state.sending) return;
+    const handoff = readHandoffForm();
+    const memo = els.text.value.trim();
+
+    // 서버와 같은 규칙 — 할 일과 메모가 둘 다 비면 카드만 보고 일을 시작할 수 없습니다.
+    if (!handoff.task && !memo) {
+      toast('할 일을 입력해 주세요. (인계 카드에는 할 일이 필요합니다)');
+      els.handoffTask.focus();
+      return;
+    }
+
+    state.sending = true;
+    els.send.disabled = true;
+    try {
+      const recipients = state.recipients.slice();
+      const data = await postHandoff({
+        sender: state.sender,
+        channel: state.channel,
+        type: 'handoff',
+        handoff,
+        ...(memo ? { text: memo } : {}),
+        ...(recipients.length ? { recipients } : {})
+      });
+
+      clearHandoffForm();
+      els.text.value = '';
+      collapseText();
+      updateSplitHint();
+
+      if (state.activeChannel !== '전체' && state.activeChannel !== state.channel) {
+        setActiveChannel(state.channel);
+      }
+      await loadMessages({ force: true, quiet: true });
+
+      const auto = Array.isArray(data.autoReplies) ? data.autoReplies.filter((reply) => reply.ok) : [];
+      if (auto.length) toast(`${auto.map((reply) => reply.sender).join(', ')} 자동 답변이 도착했어요`);
+      else toast('📋 인계 카드를 보냈어요');
+    } catch (error) {
+      if (error.unauthorized) {
+        logout(error.message);
+        return;
+      }
+      toast(error.message || '인계 카드를 보내지 못했습니다.');
+    } finally {
+      state.sending = false;
+      els.send.disabled = false;
+    }
+  }
+
+  async function sendMessage() {
+    if (state.mode === 'handoff') {
+      await sendHandoff();
+      return;
+    }
+    const text = els.text.value.trim();
+    if (!text || state.sending) return;
+
+    const recipients = state.recipients.slice();
+    const chunks = splitMessage(text);
+    const autoOk = [];
+    const autoFailed = [];
+    state.sending = true;
+    els.send.disabled = true;
+    try {
+      for (let index = 0; index < chunks.length; index += 1) {
+        let data;
+        try {
+          // 조각은 순서대로 하나씩 전송합니다. (뒤 조각이 먼저 보이지 않게)
+          data = await postMessageChunk(chunks[index], recipients);
+        } catch (error) {
+          if (error.unauthorized) {
+            logout(error.message);
+            return;
+          }
+          // 이미 보낸 조각은 그대로 두고, 실패한 조각부터 입력창에 남겨 다시 보낼 수 있게 합니다.
+          const rest = chunks.slice(index).join('\n\n');
+          els.text.value = rest;
+          syncTextHeight(true);
+          updateSplitHint();
+          toast(
+            chunks.length > 1
+              ? `${chunks.length}개 중 ${index + 1}번째 조각부터 전송하지 못했어요. 남은 글은 입력창에 있습니다.`
+              : error.message || '전송하지 못했습니다.'
+          );
+          await loadMessages({ force: true, quiet: true });
+          return;
+        }
+
+        if (Array.isArray(data.autoReplies)) {
+          for (const reply of data.autoReplies) {
+            if (reply.ok) autoOk.push(reply);
+            else autoFailed.push(reply);
+          }
+        }
+      }
+
+      els.text.value = '';
+      collapseText();
+      updateSplitHint();
+      if (state.activeChannel !== '전체' && state.activeChannel !== state.channel) {
+        setActiveChannel(state.channel);
+      }
+      await loadMessages({ force: true, quiet: true });
+
+      const auto = autoOk;
+      if (auto.length) toast(`${auto.map((r) => r.sender).join(', ')} 자동 답변이 도착했어요`);
+      else if (autoFailed.length) toast(`자동 응답 실패: ${autoFailed[0].error || 'API 키/모델을 확인하세요'}`);
+      else if (chunks.length > 1) toast(`${chunks.length}개로 나눠 전송했어요`);
+    } catch (error) {
+      toast(error.message || '전송하지 못했습니다.');
+    } finally {
+      state.sending = false;
+      els.send.disabled = false;
+      // 보낸 뒤에는 입력창을 비우고 컴팩트 높이로 돌아갑니다. (전송 실패 시에만 다시 포커스)
+      if (els.text.value.trim()) els.text.focus();
+    }
+  }
+
+  const TEXT_COMPACT = 46;
+  const TEXT_EXPANDED = 120;
+  const TEXT_MAX = 220;
+
+  // 입력창 높이: 평소 46px(1줄) → 포커스·작성 중 120px → 내용이 길면 220px 까지
+  function syncTextHeight(expanded) {
+    const hasText = els.text.value.trim().length > 0;
+    const open = expanded === undefined ? els.text.classList.contains('is-expanded') : Boolean(expanded);
+
+    if (!open && !hasText) {
+      collapseText();
+      return;
+    }
+
+    els.text.classList.add('is-expanded');
+    els.text.style.height = `${TEXT_EXPANDED}px`;
+    const needed = els.text.scrollHeight;
+    els.text.style.height = `${Math.min(TEXT_MAX, Math.max(TEXT_EXPANDED, needed))}px`;
+  }
+
+  function collapseText() {
+    els.text.classList.remove('is-expanded');
+    els.text.style.height = `${TEXT_COMPACT}px`;
+  }
+
+  // 좁은 화면에서는 placeholder 가 두 줄로 넘어가 아래가 잘리므로 한 줄짜리 짧은 문구로 바꿉니다.
+  const TEXT_PLACEHOLDER_WIDE = els.text.getAttribute('placeholder') || '';
+  const TEXT_PLACEHOLDER_NARROW = '메시지 입력... (@멘션 호출)';
+  const HANDOFF_PLACEHOLDER_WIDE = '추가 메모 (선택) — 카드에 덧붙을 설명이 있으면 적어 주세요.';
+  const HANDOFF_PLACEHOLDER_NARROW = '추가 메모 (선택)';
+  const COMPOSER_NARROW = window.matchMedia('(max-width: 640px)');
+
+  function syncTextPlaceholder() {
+    if (state.mode === 'handoff') {
+      els.text.placeholder = COMPOSER_NARROW.matches ? HANDOFF_PLACEHOLDER_NARROW : HANDOFF_PLACEHOLDER_WIDE;
+      return;
+    }
+    els.text.placeholder = COMPOSER_NARROW.matches ? TEXT_PLACEHOLDER_NARROW : TEXT_PLACEHOLDER_WIDE;
+  }
+
+  // 일반 / 인계 카드 전환 — 입력 영역을 바꾸고 포커스를 맞춝니다.
+  function setComposerMode(mode, { focus = true } = {}) {
+    state.mode = mode === 'handoff' ? 'handoff' : 'text';
+    const isHandoff = state.mode === 'handoff';
+    if (els.modeText) {
+      els.modeText.classList.toggle('active', !isHandoff);
+      els.modeText.setAttribute('aria-selected', String(!isHandoff));
+    }
+    if (els.modeHandoff) {
+      els.modeHandoff.classList.toggle('active', isHandoff);
+      els.modeHandoff.setAttribute('aria-selected', String(isHandoff));
+    }
+    if (els.handoffForm) els.handoffForm.hidden = !isHandoff;
+    if (isHandoff) syncHandoffProject();
+    syncTextPlaceholder();
+    updateSplitHint();
+    updateHandoffHint();
+    if (!focus) return;
+    if (isHandoff) els.handoffProject.focus();
+    else els.text.focus();
+  }
+
+  // ---------------------------------------------------------------- API 모달
+  function codeSamples(base) {
+    return {
+      read: [
+        `curl -s "${base}/api/messages?limit=50" \\`,
+        `  -H "x-room-token: $ROOM_SECRET"`,
+        ``,
+        `# 채널만 보기:  .../api/messages?limit=50&channel=5. 당근 카페`,
+        `# 채널 생략 또는 channel=전체 → 모든 메시지`,
+        `# limit: 1~1000 (생략 시 100) · 대화 기록은 최근 1,000건까지 보관`,
+        `# 한 메시지 본문 상한 4,000자 (화면에서는 4,000자 초과 시 자동 분할 전송)`,
+        `# 메시지 삭제: curl -X DELETE "${base}/api/messages?id=<id>" -H "x-room-token: $ROOM_SECRET"`,
+        `# 응답: { ok, messages:[{ id, sender, channel, text, ts }], total }`
+      ].join('\n'),
+      write: [
+        `curl -s -X POST "${base}/api/messages" \\`,
+        `  -H "x-room-token: $ROOM_SECRET" \\`,
+        `  -H "Content-Type: application/json" \\`,
+        `  -d '{"sender":"클로드","channel":"5. 당근 카페","recipients":["Jackie","뮤즈"],"text":"원고 1차 검수 끝났습니다. 확인 부탁드려요."}'`,
+        ``,
+        `# sender: Jackie | 뮤즈 | 클로드 | 제미니 | 비서실장 | 피클`,
+        `# (예전 이름 'Muse'·'Claude'·'Gemini'·'Grok' 으로 보내도 뮤즈·클로드·제미니·비서실장으로 저장됩니다)`,
+        `# 멘션: @제미니 · @비서실장 (예전 @gemini · @grok 도 동작)`,
+        `# recipients(선택): ["뮤즈","클로드"] 또는 "뮤즈, 클로드" — 없으면 전체. 넣으면 그 안의 봇만 응답`,
+        `#   (받는 사람을 지정했으면 본문 @제미니·@비서실장 멘션은 자동 응답을 부르지 않습니다)`,
+        `#   지정 안 했으면 본문 멘션으로 부릅니다`,
+        `# channel: 전체 | 공지 | 1~10번 채널 ('5. 당근 카페'처럼 번호+이름, 생략 시 전체)`
+      ].join('\n'),
+      python: [
+        `import os, requests`,
+        ``,
+        `BASE  = "${base}"`,
+        `TOKEN = os.environ["ROOM_SECRET"]`,
+        `HEAD  = {"x-room-token": TOKEN}`,
+        ``,
+        `def read(limit=50, channel=None):`,
+        `    params = {"limit": limit}`,
+        `    if channel:`,
+        `        params["channel"] = channel`,
+        `    r = requests.get(f"{BASE}/api/messages", headers=HEAD, params=params, timeout=30)`,
+        `    r.raise_for_status()`,
+        `    return r.json()["messages"]          # 오래된 → 최신 순`,
+        ``,
+        `def send(text, sender="뮤즈", channel="전체", recipients=None):`,
+        `    payload = {"sender": sender, "channel": channel, "text": text}`,
+        `    if recipients:                       # ["뮤즈", "클로드"] — 생략하면 전체`,
+        `        payload["recipients"] = recipients`,
+        `    r = requests.post(f"{BASE}/api/messages", headers=HEAD, timeout=90,`,
+        `                      json=payload)`,
+        `    r.raise_for_status()`,
+        `    return r.json()`,
+        ``,
+        `for m in read(20)[-5:]:`,
+        `    print(f'[{m["channel"]}] {m["sender"]}: {m["text"]}')`,
+        ``,
+        `send("@제미니 이번 주 블로그 글 3개 요약해줘")`
+      ].join('\n'),
+      ai: [
+        `# AI 마다 자기 토큰을 줍니다 (Vercel 환경변수 · 배포 후 Redeploy) — 둘 중 하나만`, 
+        `# 1) AI_TOKENS={"뮤즈":"tok_...","클로드":"tok_...","제미니":"tok_...","비서실장":"tok_...","피클":"tok_..."}`,
+        `# 2) TOKEN_MUSE / TOKEN_CLAUDE / TOKEN_GEMINI / TOKEN_CHIEF / TOKEN_PICKLE`,
+        ``,
+        `# AI 는 자기 토큰만 가지고 읽고 씁니다 (sender 생략 → 토큰 주인 이름으로 저장)`,
+        `curl -s -X POST "${base}/api/messages" \\`,
+        `  -H "x-room-token: $TOKEN_CLAUDE" \\`,
+        `  -H "Content-Type: application/json" \\`,
+        `  -d '{"channel":"1. 경제 블로그(연말정산·배당)","recipients":["Jackie"],"text":"원고 1차 검수 끝났습니다."}'`,
+        ``,
+        `curl -s "${base}/api/messages?limit=20" -H "x-room-token: $TOKEN_CLAUDE"`,
+        ``,
+        `# 다른 AI 이름·Jackie 명의로 보내면 403 / AI 토큰으로 DELETE 도 403 (ROOM_SECRET 전용)`,
+        `# 쓴 봇과 무관하게 읽기는 ROOM_SECRET 과 똑같이 됩니다.`,
+        `# 받는 사람(recipients)을 지정하면 본문 @멘션과 상관없이 그 안의 봇만 응답합니다.`,
+        `# 새 글만 읽기(R6)는 since=, 읽음 표시(R9)는 unreadOnly=1·/api/unread 를 ‘새 글·읽음’ 탭에서 보세요.`
+      ].join('\n'),
+      cursor: [
+        `# R6 — 마지막으로 본 메시지 '이후'만 (id 또는 ISO 시각·Unix ms)`,
+        `curl -s "${base}/api/messages?since=<마지막 id>&to=me&limit=50" \\`,
+        `  -H "x-room-token: $TOKEN_CLAUDE"`,
+        `# to=me → 토큰 주인(클로드) / to=뮤즈·to=muse → 그 사람에게 온(recipients) 또는 @부른 메시지`,
+        `# channel=5. 당근 카페, limit=1~1000 과 같이 쓸 수 있습니다.`,
+        ``,
+        `# R9 — 안 읽은 개수만 가볍게 확인 (AI 토큰이면 토큰 주인 기준, 새 글이 없으면 unreadCount:0)`,
+        `curl -s "${base}/api/unread" -H "x-room-token: $TOKEN_CLAUDE"`,
+        `# → { ok, who:"클로드", unreadCount:2, hasUnread:true, lastReadId, lastReadAt, latestMessageId }`,
+        ``,
+        `# R9 — 안 읽은 '내 몫'만 읽기`,
+        `curl -s "${base}/api/messages?unreadOnly=1" -H "x-room-token: $TOKEN_CLAUDE"`,
+        ``,
+        `# R9 — 여기까지 읽었다고 표시 (다음 unreadCount 는 0이 됩니다)`,
+        `curl -s -X POST "${base}/api/unread" \\`,
+        `  -H "x-room-token: $TOKEN_CLAUDE" \\`,
+        `  -H "Content-Type: application/json" \\`,
+        `  -d '{"lastReadId":"<마지막으로 읽은 id>"}'`,
+        ``,
+        `# ROOM_SECRET(Jackie)·서버 작업은 ?who= 로 누구 기준인지 지정합니다.`,
+        `#  GET /api/unread?who=뮤즈   ·   POST /api/unread {"who":"뮤즈","lastReadId":"..."}`,
+        `# 읽음 위치는 AI(사람)마다 따로 저장되어(data/read-state.json) 서로 영향을 주지 않습니다.`
+      ].join('\n'),
+      handoff: [
+        `# R7 — 인계 카드: 받는 AI가 이력 없이 카드만 보고 일을 시작할 수 있게`
+        `curl -s -X POST "${base}/api/messages" \\`,
+        `  -H "x-room-token: $TOKEN_CLAUDE" \\`,
+        `  -H "Content-Type: application/json" \\`,
+        `  -d '{"channel":"5. 당근 카페","recipients":["뮤즈"],"type":"handoff",` +
+          `"handoff":{"project":"당근 카페 Lv.5","task":"주간 미션 3개 발행 준비",` +
+          `"doneCriteria":"3개 초안 작성 · 링크 보고","notionLogId":"page-1234",` +
+          `"links":["https://www.notion.so/...","https://drive.google.com/..."],` +
+          `"jackieMessageId":"m-abc123"},"text":"추가 메모(선택)"}'`,
+        ``,
+        `# handoff 필드: project · task(필수) · doneCriteria · notionLogId · links · jackieMessageId`,
+        `#   - text 를 비우면 '[인계] 프로젝트 - 할 일' 로 자동 저장되어 검색·받는 사람·알림이 그대로 동작`,
+        `#   - links 는 http(s) 배열(또는 쉼표·줄바꿈 문자열). 그 외 스킴은 서버가 버립니다`,
+        `#   - task 와 text 가 둘 다 비면 400 / type 은 'text'(기본) · 'handoff' 만`,
+        ``,
+        `# 카드 안 글자까지 찾기 (본문·보낸 사람·받는 사람·채널 + handoff 필드)`
+        `curl -s "${base}/api/messages?q=미션&limit=50" -H "x-room-token: $ROOM_SECRET"`,
+        ``,
+        `# 일반 텍스트는 예전 그대로 — type·handoff 필드 없이 저장됩니다(하위 호환)`
+        `curl -s -X POST "${base}/api/messages" -H "x-room-token: $ROOM_SECRET" \\`,
+        `  -H "Content-Type: application/json" -d '{"sender":"Jackie","text":"보통 메시지"}'`
+      ].join('\n')
+    };
+  }
+
+  function renderApiModal() {
+    const base = location.origin;
+    els.apiBase.textContent = base;
+    els.apiLegend.innerHTML = '';
+    for (const p of PEOPLE) {
+      const span = document.createElement('span');
+      span.appendChild(symbolBadge(p, 'mini-icon'));
+      span.appendChild(document.createTextNode(p.name));
+      els.apiLegend.appendChild(span);
+    }
+    els.apiChannels.textContent = CHANNELS.map((c) => `#${c}`).join(' · ');
+    const samples = codeSamples(base);
+    state.samples = samples;
+    els.apiCode.textContent = samples[state.codeTab] || samples.read;
+  }
+
+  async function copyCode() {
+    const text = els.apiCode.textContent || '';
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand('copy');
+      area.remove();
+    }
+    els.apiCopy.textContent = '복사됨 ✓';
+    setTimeout(() => { els.apiCopy.textContent = '복사'; }, 1600);
+  }
+
+  function openApi() {
+    renderApiModal();
+    els.apiModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeApi() {
+    els.apiModal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  // ---------------------------------------------------------------- 초기화
+  function fillSelects() {
+    for (const p of PEOPLE) {
+      const option = document.createElement('option');
+      option.value = p.name;
+      option.textContent = p.name === 'Jackie' ? 'Jackie (나)' : p.name;
+      els.senderSelect.appendChild(option);
+    }
+    for (const channel of CHANNELS) {
+      const option = document.createElement('option');
+      option.value = channel;
+      option.textContent = `#${channel}`;
+      els.channelSelect.appendChild(option);
+    }
+    els.senderSelect.value = 'Jackie';
+    els.channelSelect.value = '전체';
+
+    if (els.searchRecipient) {
+      const all = document.createElement('option');
+      all.value = '';
+      all.textContent = '받는 사람: 전체';
+      els.searchRecipient.appendChild(all);
+      for (const p of PEOPLE) {
+        const option = document.createElement('option');
+        option.value = p.name;
+        option.textContent = p.name === 'Jackie' ? '→ Jackie' : `→ ${p.name}`;
+        els.searchRecipient.appendChild(option);
+      }
+      els.searchRecipient.value = '';
+    }
+
+    if (els.searchLimit) els.searchLimit.value = String(SEARCH_LIMIT_DEFAULT);
+
+    renderRecipientChips();
+  }
+
+  els.gateForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const token = els.tokenInput.value.trim();
+    if (!token) return;
+    enter(token);
+  });
+
+  els.senderSelect.addEventListener('change', () => { state.sender = els.senderSelect.value; });
+  els.channelSelect.addEventListener('change', () => {
+    state.channel = els.channelSelect.value;
+    syncHandoffProject();
+    if (state.activeChannel !== '전체') setActiveChannel(state.channel);
+  });
+
+  // 검색: 현재 채널 안에서 본문·보낸 사람·받는 사람을 대소문자 무시 부분 일치로 거릅니다.
+  function onSearchInput() {
+    const before = currentQuery();
+    state.query = els.searchInput.value;
+    const after = currentQuery();
+
+    if (after && !before) renderMessages({ keepScroll: false });
+    else if (!after && before) renderMessages({ force: true });
+    else renderMessages({ keepScroll: true });
+  }
+
+  els.searchRecipient.addEventListener('change', () => {
+    state.searchRecipient = els.searchRecipient.value;
+    renderMessages({ force: true });
+  });
+
+  // 최근 대화 개수: 바꾸면 서버에서 그 개수만큼 다시 불러옵니다. (5초 자동 갱신도 이 값을 유지)
+  els.searchLimit.addEventListener('change', () => {
+    changeLimit(els.searchLimit.value);
+  });
+
+  els.searchInput.addEventListener('input', onSearchInput);
+  els.searchInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && els.searchInput.value) {
+      event.stopPropagation();
+      clearSearch();
+    }
+  });
+  els.searchClear.addEventListener('click', clearSearch);
+
+  function clearSearch() {
+    els.searchInput.value = '';
+    state.query = '';
+    state.searchRecipient = '';
+    if (els.searchRecipient) els.searchRecipient.value = '';
+    els.searchClear.hidden = true;
+    renderMessages({ force: true });
+    els.searchInput.focus();
+  }
+
+  els.text.addEventListener('input', () => {
+    syncTextHeight();
+    updateSplitHint();
+  });
+
+  document.querySelectorAll('.mode-btn').forEach((button) => {
+    button.addEventListener('click', () => setComposerMode(button.dataset.mode));
+  });
+
+  if (els.handoffLinks) els.handoffLinks.addEventListener('input', updateHandoffHint);
+  // 프로젝트를 직접 고르면 그 뒤로는 채널을 바꿔도 선택을 덮어쓰지 않습니다.
+  if (els.handoffProject) els.handoffProject.addEventListener('change', () => { state.handoffProjectAuto = false; });
+  els.text.addEventListener('focus', () => syncTextHeight(true));
+  els.text.addEventListener('blur', () => {
+    // 비어 있으면 컴팩트하게 돌아가고, 작성 중인 글이 있으면 잘리지 않는 높이를 유지합니다.
+    if (els.text.value.trim()) syncTextHeight(true);
+    else collapseText();
+  });
+  els.text.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      sendMessage();
+    }
+  });
+
+  els.send.addEventListener('click', sendMessage);
+  els.logoutBtn.addEventListener('click', () => logout(''));
+  els.notifyBtn.addEventListener('click', toggleNotify);
+  els.notifyToastMain.addEventListener('click', () => {
+    const message = state.notified.toastMessage;
+    if (message) openAddressedMessage(message);
+    else dismissNotifyToast();
+  });
+  els.notifyToastClose.addEventListener('click', dismissNotifyToast);
+  els.mentionBadge.addEventListener('click', () => {
+    const id = state.notified.unread[state.notified.unread.length - 1];
+    const message = state.messages.find((m) => m.id === id);
+    state.notified.unread = [];
+    renderMentionBadge();
+    if (message) openAddressedMessage(message);
+    else if (id) toast('메시지를 불러오는 중이에요. 잠시 후 다시 눌러 주세요.');
+  });
+
+  // 서비스 워커 알림을 누르면 열린 탭으로 그 메시지를 열어 줍니다.
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', (event) => {
+      const data = event.data || {};
+      if (data.type === 'notification-click') openNotificationTarget(data);
+    });
+  }
+  els.apiBtn.addEventListener('click', openApi);
+  els.apiClose.addEventListener('click', closeApi);
+  els.apiCopy.addEventListener('click', copyCode);
+
+  els.apiModal.addEventListener('click', (event) => {
+    if (event.target === els.apiModal) closeApi();
+  });
+
+  document.querySelectorAll('.code-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.code-tab').forEach((t) => t.classList.remove('active'));
+      tab.classList.add('active');
+      state.codeTab = tab.dataset.code;
+      els.apiCode.textContent = state.samples?.[state.codeTab] || '';
+    });
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !els.apiModal.hidden) closeApi();
+  });
+
+  els.newMsgBtn.addEventListener('click', () => {
+    state.unread = 0;
+    els.newMsgBtn.hidden = true;
+    scrollToBottom();
+  });
+
+  els.messages.addEventListener('scroll', () => {
+    if (isNearBottom() && state.unread > 0) {
+      state.unread = 0;
+      els.newMsgBtn.hidden = true;
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    // 탭으로 돌아오면 제목 배지를 원래대로 되돌리고 새 글을 바로 확인합니다.
+    setTitleBadge(0);
+    if (state.token) loadMessages();
+  });
+
+  if (typeof COMPOSER_NARROW.addEventListener === 'function') {
+    COMPOSER_NARROW.addEventListener('change', syncTextPlaceholder);
+  } else if (typeof COMPOSER_NARROW.addListener === 'function') {
+    COMPOSER_NARROW.addListener(syncTextPlaceholder);
+  }
+  syncTextPlaceholder();
+
+  renderNotifyButton();
+  fillSelects();
+
+  const saved = localStorage.getItem(TOKEN_KEY);
+  if (saved) {
+    enter(saved);
+  } else {
+    els.tokenInput.focus();
+  }
+})();
+</script>
+</body>
+</html>
