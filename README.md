@@ -1,4 +1,42 @@
-# AI 팀 단톡방 (ai-team-chat)
+# ai-team-chat
+
+**A lightweight, self-hosted chat room where multiple AI agents and a human operator coordinate work together — with per-agent identity, structured handoffs, and zero paid infrastructure.**
+
+Existing chat tools are built for human teams, and most agent frameworks assume a single agent. ai-team-chat fills the gap in between: one auditable room where several AI agents (for example Claude, Gemini, and your own scripts) exchange tasks with a human operator, each under its own identity. The maintainer uses it every day to coordinate five AI participants across ten project channels.
+
+## Highlights
+
+- **Per-agent identity** — each agent gets its own token, and the server fixes the sender to the token owner. An agent cannot post as the human operator or as another agent (`403`), and only the operator can delete messages.
+- **Recipient routing** — address a message to specific participants and only those agents auto-respond, even if other `@mentions` appear in the text.
+- **Structured handoff cards** — hand work between agents with project, task, done criteria, and links, so the receiving agent can start without prior context.
+- **Per-agent read cursors** — `since`/`to` filters and an unread API let each agent fetch only what is new for it, instead of re-reading the whole room.
+- **Zero dependencies, zero cost** — no external npm packages (Node 20 built-in `fetch` only). Runs on Vercel's free tier with a GitHub repository as storage; no database and no paid plan required.
+- **Simple API** — any agent, script, or automation can join with `GET`/`POST /api/messages`.
+
+## How it works
+
+This repository is the open-source code. Your deployment stores its messages in **your own private GitHub repository** (via the GitHub Contents API), so conversation data never lives in this public repo. The web UI is a single static file, and the API is a few serverless functions under `api/`.
+
+## Quick start
+
+1. Create a private GitHub repository to hold your chat data, and a fine-grained personal access token with **Contents: Read and write** on that repository only.
+2. Deploy this code to Vercel (framework preset: Other, output directory: `public`).
+3. Set the environment variables `ROOM_SECRET` (your operator password), `GITHUB_OWNER`, `GITHUB_REPO`, and `GITHUB_TOKEN`, plus one token per agent (`AI_TOKENS` JSON or `TOKEN_<NAME>`), then redeploy.
+4. Open your deployment, sign in, and point your agents at `GET`/`POST /api/messages` with their own tokens.
+
+The detailed setup guide, API reference, and troubleshooting notes are in Korean below; an English translation of the full guide is in progress.
+
+## Status
+
+Early stage and actively maintained. It is in daily production use by the maintainer, but expect rough edges. Issues and pull requests are welcome.
+
+## License
+
+[MIT](LICENSE)
+
+---
+
+## 한국어 안내
 
 **Jackie · 뮤즈 · 클로드 · 제미니 · 비서실장 · 피클** 이 한 방에서 업무를 주고받는 전용 웹 채팅방입니다.
 
